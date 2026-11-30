@@ -1,0 +1,28 @@
+<jasperreports-extension>
+	<extension type="fonts">
+		<fontFamilies>
+			<!-- Arial -->
+			<fontFamily name="Arial">
+				<normal><![CDATA[fonts/Arimo-Regular.ttf]]></normal>
+				<bold><![CDATA[fonts/Arimo-Bold.ttf]]></bold>
+				<italic><![CDATA[fonts/Arimo-Italic.ttf]]></italic>
+				<boldItalic><![CDATA[fonts/Arimo-BoldItalic.ttf]]></boldItalic>
+				<pdfEncoding>Identity-H</pdfEncoding>
+				<pdfEmbedded>true</pdfEmbedded>
+			</fontFamily>
+
+			<!-- Arial Black replacement -->
+			<fontFamily name="Arial Black">
+				<normal><![CDATA[fonts/Anton-Regular.ttf]]></normal>
+				<pdfEncoding>Identity-H</pdfEncoding>
+				<pdfEmbedded>true</pdfEmbedded>
+			</fontFamily>
+
+			<fontFamily name="Bebas Neue">
+				<normal><![CDATA[fonts/BebasNeue-Regular.ttf]]></normal>
+				<pdfEncoding>Identity-H</pdfEncoding>
+				<pdfEmbedded>true</pdfEmbedded>
+			</fontFamily>
+		</fontFamilies>
+	</extension>
+</jasperreports-extension>

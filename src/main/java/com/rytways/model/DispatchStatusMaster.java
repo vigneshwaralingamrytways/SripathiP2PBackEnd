@@ -1,0 +1,19 @@
+package com.rytways.model;
+
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+
+import lombok.Getter;
+import lombok.Setter;
+@Entity
+@Setter
+@Getter
+public class DispatchStatusMaster {
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO, generator = "native")
+	private Long dispatchStatusId;
+	
+	private String dispatchStatusName;
+}

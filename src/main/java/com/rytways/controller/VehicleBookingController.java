@@ -1,0 +1,79 @@
+package com.rytways.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.rytways.dto.BookedDispatchDetailDTO;
+import com.rytways.dto.VehicleBookingDTO;
+import com.rytways.model.DispatchOrderHdr;
+import com.rytways.model.VehicleBookingHdr;
+import com.rytways.service.VehicleBookingService;
+
+@RestController
+@RequestMapping("/vehicleBooking")
+
+public class VehicleBookingController {
+
+	@Autowired
+	private VehicleBookingService vehicleBookingService;
+
+//	@PostMapping("/bookVehicle")
+//	public ResponseEntity<VehicleBooking> bookVehicle(@RequestBody VehicleBooking vehicleBooking) {
+//		VehicleBooking VehicleBooked = VehicleBookingService.bookVehicle(vehicleBooking);
+//		return ResponseEntity.ok(VehicleBooked);
+//	}
+	@PostMapping("/bookVehicle")
+	public ResponseEntity<VehicleBookingHdr> bookVehicle(@RequestBody VehicleBookingHdr vehicleBookingHdr) {
+		VehicleBookingHdr booked = vehicleBookingService.bookVehicle(vehicleBookingHdr);
+		return ResponseEntity.ok(booked);
+	}
+
+	@PostMapping("/addDispatchOrders/{vehicleBookingHdrId}")
+	public ResponseEntity<Map<String, Object>> addDispatchOrders(@PathVariable Long vehicleBookingHdrId,
+			@RequestBody List<Long> dispatchOrderHdrIds) {
+		Map<String, Object> response = new HashMap<>();
+		try {
+			vehicleBookingService.addDispatchOrdersToBooking(vehicleBookingHdrId, dispatchOrderHdrIds);
+			response.put("status", "success");
+			response.put("message", "Dispatch orders added successfully");
+			return ResponseEntity.ok(response);
+		} catch (Exception e) {
+			response.put("status", "failed");
+			response.put("message", e.getMessage());
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+		}
+	}
+
+	@GetMapping("/getAllBookedVehicle")
+	public ResponseEntity<List<VehicleBookingDTO>> getAllBookedVehicle() {
+		List<VehicleBookingDTO> VehicleBooked = vehicleBookingService.getAllBooking();
+		return ResponseEntity.ok(VehicleBooked);
+	}
+
+	@GetMapping("/getVehicleBookingByHdrId/{vehicleBookingHdrId}")
+	public ResponseEntity<VehicleBookingHdr> getVehicleBookingByHdrId(@PathVariable Long vehicleBookingHdrId) {
+		VehicleBookingHdr VehicleBooked = vehicleBookingService.getbookingDetails(vehicleBookingHdrId);
+		return ResponseEntity.ok(VehicleBooked);
+	}
+
+	@GetMapping("/getBookedDispatchDetails/{vehicleBookingHdrId}")
+	public List<BookedDispatchDetailDTO> getBookedDispatchDetails(@PathVariable Long vehicleBookingHdrId) {
+		return vehicleBookingService.getBookedDispatchDetailsByBookingId(vehicleBookingHdrId);
+	}
+
+	@GetMapping("/getEditDispatchOrders/{vehicleBookingHdrId}")
+	public List<DispatchOrderHdr> getEditDispatchOrders(@PathVariable Long vehicleBookingHdrId) {
+		return vehicleBookingService.getEditDispatchOrdersByBookingId(vehicleBookingHdrId);
+	}
+}

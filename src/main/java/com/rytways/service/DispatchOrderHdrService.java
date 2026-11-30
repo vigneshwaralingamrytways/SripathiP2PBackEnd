@@ -1,0 +1,305 @@
+package com.rytways.service;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+
+import com.rytways.model.CoDetail;
+import com.rytways.model.DispatchOrderDetails;
+import com.rytways.model.DispatchOrderHdr;
+import com.rytways.model.DispatchOrderLoadPosition;
+import com.rytways.repository.CoDetailRepo;
+import com.rytways.repository.DispatchOrderDetailsRepo;
+import com.rytways.repository.DispatchOrderHdrRepo;
+import com.rytways.repository.DispatchOrderLoadPositionRepo;
+import com.rytways.specifications.DispatchOrderDetailsSpecification;
+import com.rytways.specifications.DispatchOrderHdrSpecification;
+
+@Service
+public class DispatchOrderHdrService {
+
+	@Autowired
+	private DispatchOrderHdrRepo dispatchOrderHdrRepo;
+	@Autowired
+	private CoDetailRepo coDetailRepo;
+	@Autowired
+	private DispatchOrderLoadPositionRepo dispatchOrderLoadPositionRepo;
+
+	@Autowired
+	private DispatchOrderDetailsRepo dispatchOrderDetailsRepo;
+
+	@Autowired
+	private SequenceNoForDispatchService sequenceNoForDispatchService;
+
+	public List<DispatchOrderHdr> getDispatchOrderHdrForDo() {
+		return dispatchOrderHdrRepo.findByIsVehicleBookedNot("Yes");
+	}
+
+	@Transactional
+	public List<DispatchOrderLoadPosition> getLoadPositions(Long dispatchOrderDetailsId) {
+		return dispatchOrderLoadPositionRepo.findByDispatchOrderDetailsId(dispatchOrderDetailsId);
+	}
+
+	public List<DispatchOrderHdr> getAllByIsVehicleBooked() {
+		return dispatchOrderHdrRepo.findAllByIsVehicleBookedDesc();
+	}
+
+	@Transactional
+	public List<DispatchOrderDetails> saveLoadPositions(List<DispatchOrderDetails> dispatchOrderDetails) {
+		if (dispatchOrderDetails == null || dispatchOrderDetails.isEmpty()) {
+			return Collections.emptyList();
+		}
+		Long hdrId = dispatchOrderDetails.get(0).getDispatchOrderHdrId();
+		if (hdrId != null) {
+			DispatchOrderHdr hdr = dispatchOrderHdrRepo.findById(hdrId)
+					.orElseThrow(() -> new RuntimeException("Dispatch Order Header not found: " + hdrId));
+			hdr.setIsDetailSaved("Yes");
+			dispatchOrderHdrRepo.save(hdr);
+		}
+		List<DispatchOrderDetails> savedDetailsList = new ArrayList<>();
+
+		for (DispatchOrderDetails disOrdDet : dispatchOrderDetails) {
+
+			DispatchOrderLoadPosition loadPos = disOrdDet.getDispatchOrderLoadPosition();
+
+			if (loadPos == null) {
+				throw new RuntimeException("Load Position details are required");
+			}
+
+			disOrdDet.setDispatchOrderLoadPositionId(null);
+			if (disOrdDet.getCoDetailsId() != null) {
+				CoDetail coDet = coDetailRepo.findById(disOrdDet.getCoDetailsId())
+						.orElseThrow(() -> new RuntimeException("CoDetail not found: " + disOrdDet.getCoDetailsId()));
+
+				disOrdDet.setCoDetailsId(coDet.getRowId());
+				disOrdDet.setCoHdrId(coDet.getCoHdr() != null ? coDet.getCoHdr().getRowId() : null);
+				disOrdDet.setCustomerId(coDet.getCoHdr() != null ? coDet.getCoHdr().getCustomer() : null);
+				disOrdDet.setOrderId(coDet.getCoHdr() != null ? coDet.getCoHdr().getOrderId() : null);
+				disOrdDet.setPoNumber(coDet.getCoHdr() != null ? coDet.getCoHdr().getPoNumber() : null);
+				disOrdDet.setOrderDate(coDet.getCoHdr() != null ? coDet.getCoHdr().getPurchaseDate() : null);
+				disOrdDet.setCcDate(coDet.getCcDate());
+				disOrdDet.setProductQuality(coDet.getProductQuality());
+				disOrdDet.setGsm(coDet.getGsm());
+				disOrdDet.setSizeA(coDet.getSizeA());
+				disOrdDet.setSizeB(coDet.getSizeB());
+				disOrdDet.setModeOfPacking(coDet.getModeOfPacking());
+				disOrdDet.setUnit(coDet.getUnit());
+				if (disOrdDet.getQuantity() == null) {
+					disOrdDet.setQuantity(coDet.getQuantity());
+				}
+				disOrdDet.setPckType(coDet.getPckType());
+				disOrdDet.setStdPrice(coDet.getStdPrice());
+				disOrdDet.setNewPrice(coDet.getOrderPrice());
+				disOrdDet.setDealerDiscount(coDet.getDealerDiscount());
+				disOrdDet.setAddDiscount(coDet.getAddDiscount());
+				disOrdDet.setGst(coDet.getGst());
+				disOrdDet.setProductId(coDet.getProductId());
+				disOrdDet.setNetAmt(coDet.getNetAmt());
+				disOrdDet.setInvoicedQty(coDet.getInvoicedQty());
+				disOrdDet.setUom(coDet.getUom());
+				disOrdDet.setTotalAmt(coDet.getOrderPrice());
+				disOrdDet.setRate(coDet.getBillingRate());
+				disOrdDet.setReamWeight(coDet.getReamWeight());
+				disOrdDet.setHsncode(coDet.getHsnCode());
+				disOrdDet.setProduct(coDet.getProduct());
+				disOrdDet.setBalanceQty(coDet.getQuantity() != null && coDet.getInvoicedQty() != null
+						? coDet.getQuantity().subtract(coDet.getInvoicedQty())
+						: coDet.getQuantity());
+			}
+
+			disOrdDet.setDispatchOrderLoadPosition(null);
+			disOrdDet.setDispatchOrderLoadPositionId(null);
+			DispatchOrderDetails savedDetails = dispatchOrderDetailsRepo.save(disOrdDet);
+
+			BigDecimal mid = loadPos.getMiddleQty() != null ? loadPos.getMiddleQty() : BigDecimal.ZERO;
+
+			BigDecimal back = loadPos.getBackQty() != null ? loadPos.getBackQty() : BigDecimal.ZERO;
+
+			BigDecimal front = loadPos.getFrontQty() != null ? loadPos.getFrontQty() : BigDecimal.ZERO;
+
+			BigDecimal planQty = loadPos.getPlanQty();
+
+			if (planQty == null) {
+				throw new RuntimeException("Planned Qty is required");
+			}
+
+			BigDecimal orderQty = savedDetails.getQuantity() != null ? savedDetails.getQuantity() : BigDecimal.ZERO;
+			BigDecimal totalQty = mid.add(front).add(back);
+
+			if (totalQty.compareTo(planQty) > 0) {
+				throw new RuntimeException("Total Qty should not be greater than Planned Qty");
+			}
+
+			loadPos.setDispatchOrderDetailsId(savedDetails.getDispatchOrderDetailsId());
+			loadPos.setDispatchOrderHdrId(savedDetails.getDispatchOrderHdrId());
+			loadPos.setOrderQty(orderQty);
+			loadPos.setTotalWt(totalQty);
+			loadPos.setBalanceQty(orderQty.subtract(totalQty));
+
+			DispatchOrderLoadPosition savedLoadPos = dispatchOrderLoadPositionRepo.save(loadPos);
+
+			savedDetails.setDispatchOrderLoadPositionId(savedLoadPos.getDispatchOrderLoadPositionId());
+			savedDetails.setDispatchOrderLoadPosition(savedLoadPos);
+			DispatchOrderDetails updatedDetails = dispatchOrderDetailsRepo.save(savedDetails);
+
+			savedDetailsList.add(updatedDetails);
+		}
+
+		return savedDetailsList;
+	}
+
+	public List<DispatchOrderHdr> getAll() {
+		return dispatchOrderHdrRepo.findAllOrdersDesc();
+	}
+
+	public List<DispatchOrderHdr> getAllForDo() {
+		return dispatchOrderHdrRepo.findAllForDoOrdersDesc();
+	}
+
+	public List<DispatchOrderHdr> getAllForDoInvoice() {
+		return dispatchOrderHdrRepo.findAllForDoInvoiceOrdersDesc();
+	}
+
+	public DispatchOrderHdr getById(Long dispatchOrderId) {
+		return dispatchOrderHdrRepo.findById(dispatchOrderId).orElse(null);
+	}
+
+	public DispatchOrderHdr createDispatchOrder(DispatchOrderHdr dispatchOrderHdr) {
+		String dispatchNo = sequenceNoForDispatchService.getNextDispatchNo(dispatchOrderHdr.getDispatchDate());
+		dispatchOrderHdr.setDispatchNo(dispatchNo);
+		dispatchOrderHdr.setDispatchStatusId(4L);
+		return dispatchOrderHdrRepo.save(dispatchOrderHdr);
+	}
+
+	public DispatchOrderHdr updateDispatchOrder(DispatchOrderHdr dispatchOrderHdr) {
+		DispatchOrderHdr existing = dispatchOrderHdrRepo.findById(dispatchOrderHdr.getDispatchOrderHdrId())
+				.orElseThrow(() -> new RuntimeException(
+						"DispatchOrderHdr not found with id: " + dispatchOrderHdr.getDispatchOrderHdrId()));
+
+		existing.setDispatchDate(dispatchOrderHdr.getDispatchDate());
+		existing.setDeliveryAddress(dispatchOrderHdr.getDeliveryAddress());
+		existing.setPickupLocation(dispatchOrderHdr.getPickupLocation());
+		existing.setCapacity(dispatchOrderHdr.getCapacity());
+		existing.setVehicleTypeId(dispatchOrderHdr.getVehicleTypeId());
+		existing.setCustomerMasterId(dispatchOrderHdr.getCustomerMasterId());
+		existing.setRemarks(dispatchOrderHdr.getRemarks());
+		existing.setUnit(dispatchOrderHdr.getUnit());
+
+		return dispatchOrderHdrRepo.save(existing);
+	}
+
+	public List<DispatchOrderDetails> searchDispatchOrderDetails(DispatchOrderDetails filter) {
+		if (filter == null) {
+			return Collections.emptyList();
+		}
+
+		List<Specification<DispatchOrderDetails>> specs = new ArrayList<>();
+
+		if (filter.getFromDate() != null) {
+			specs.add(DispatchOrderDetailsSpecification.orderFromDate(filter.getFromDate()));
+		}
+
+		if (filter.getToDate() != null) {
+			specs.add(DispatchOrderDetailsSpecification.orderTillDate(filter.getToDate()));
+		}
+
+		if (filter.getDispatchOrderHdrId() != null) {
+			specs.add(DispatchOrderDetailsSpecification.dispatchOrderHdrId(filter.getDispatchOrderHdrId()));
+		}
+
+		if (filter.getCustomerId() != null) {
+			specs.add(DispatchOrderDetailsSpecification.customerId(filter.getCustomerId()));
+		}
+
+		if (filter.getPoNumber() != null && !filter.getPoNumber().trim().isEmpty()) {
+			specs.add(DispatchOrderDetailsSpecification.poNumber(filter.getPoNumber()));
+		}
+
+		if (filter.getOrderId() != null && !filter.getOrderId().trim().isEmpty()) {
+			specs.add(DispatchOrderDetailsSpecification.orderId(filter.getOrderId()));
+		}
+
+		if (filter.getProductId() != null) {
+			specs.add(DispatchOrderDetailsSpecification.productId(filter.getProductId()));
+		}
+
+		if (filter.getProductQuality() != null && !filter.getProductQuality().trim().isEmpty()) {
+			specs.add(DispatchOrderDetailsSpecification.productQuality(filter.getProductQuality()));
+		}
+
+		if (filter.getGsm() != null) {
+			specs.add(DispatchOrderDetailsSpecification.gsm(filter.getGsm()));
+		}
+
+		if (filter.getUnit() != null && !filter.getUnit().trim().isEmpty()) {
+			specs.add(DispatchOrderDetailsSpecification.unit(filter.getUnit()));
+		}
+
+		if (filter.getComplaintRaised() != null && !filter.getComplaintRaised().trim().isEmpty()) {
+			specs.add(DispatchOrderDetailsSpecification.complaintRaised(filter.getComplaintRaised()));
+		}
+
+		Specification<DispatchOrderDetails> combinedSpec = specs.stream().reduce(Specification::and).orElse(null);
+
+		return combinedSpec != null ? dispatchOrderDetailsRepo.findAll(combinedSpec)
+				: dispatchOrderDetailsRepo.findAll();
+	}
+
+	public List<DispatchOrderHdr> searchDispatchOrderHdr(DispatchOrderHdr ord) {
+
+		if (ord == null)
+			return Collections.emptyList();
+
+		List<Specification<DispatchOrderHdr>> specs = new ArrayList<>();
+
+		if (ord.getFromDate() != null) {
+			specs.add(DispatchOrderHdrSpecification.dispatchFromDate(ord.getFromDate()));
+		}
+
+		if (ord.getToDate() != null) {
+			specs.add(DispatchOrderHdrSpecification.dispatchTillDate(ord.getToDate()));
+		}
+
+		if (ord.getDispatchNo() != null && !ord.getDispatchNo().trim().isEmpty()) {
+			specs.add(DispatchOrderHdrSpecification.dispatchNo(ord.getDispatchNo()));
+		}
+		if (ord.getCustomerMasterId() != null) {
+			specs.add(DispatchOrderHdrSpecification.customerId(ord.getCustomerMasterId()));
+		}
+
+		if (ord.getVehicleTypeId() != null) {
+			specs.add(DispatchOrderHdrSpecification.vehicleTypeId(ord.getVehicleTypeId()));
+		}
+
+		if (ord.getUnit() != null && !ord.getUnit().trim().isEmpty()) {
+			specs.add(DispatchOrderHdrSpecification.unit(ord.getUnit()));
+		}
+		Specification<DispatchOrderHdr> combinedSpec = specs.stream().reduce(Specification::and).orElse(null);
+
+		return dispatchOrderHdrRepo.findAll(combinedSpec);
+	}
+
+	public DispatchOrderHdr update(Long dispatchOrderHdrId, DispatchOrderHdr dispatchOrderHdr) {
+		DispatchOrderHdr existing = dispatchOrderHdrRepo.findById(dispatchOrderHdrId).orElse(null);
+		if (existing == null) {
+			return null;
+		}
+		dispatchOrderHdr.setDispatchOrderHdrId(dispatchOrderHdrId);
+		return dispatchOrderHdrRepo.save(dispatchOrderHdr);
+	}
+
+	public boolean delete(Long dispatchOrderId) {
+		if (!dispatchOrderHdrRepo.existsById(dispatchOrderId)) {
+			return false;
+		}
+		dispatchOrderHdrRepo.deleteById(dispatchOrderId);
+		return true;
+	}
+}

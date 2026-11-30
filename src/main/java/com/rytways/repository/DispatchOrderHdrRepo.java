@@ -1,0 +1,30 @@
+package com.rytways.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import com.rytways.model.DispatchOrderHdr;
+
+@Repository
+public interface DispatchOrderHdrRepo
+		extends JpaRepository<DispatchOrderHdr, Long>, JpaSpecificationExecutor<DispatchOrderHdr> {
+
+	@Query("SELECT d FROM DispatchOrderHdr d ORDER BY d.dispatchOrderHdrId DESC")
+	List<DispatchOrderHdr> findAllOrdersDesc();
+
+	@Query("SELECT d FROM DispatchOrderHdr d  where d.dispatchStatusId != 6 AND d.isInvoiced='No' ORDER BY d.dispatchOrderHdrId DESC")
+	List<DispatchOrderHdr> findAllForDoOrdersDesc();
+
+	@Query("SELECT d FROM DispatchOrderHdr d  where d.dispatchStatusId = 6 ORDER BY d.dispatchOrderHdrId DESC")
+	List<DispatchOrderHdr> findAllForDoInvoiceOrdersDesc();
+
+	List<DispatchOrderHdr> findByIsVehicleBookedNot(String isVehicleBooked);
+	@Query("SELECT d FROM DispatchOrderHdr d  where d.isVehicleBooked = 'No' ORDER BY d.dispatchOrderHdrId DESC")
+	List<DispatchOrderHdr> findAllByIsVehicleBookedDesc();
+
+
+}

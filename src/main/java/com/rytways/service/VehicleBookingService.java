@@ -1,0 +1,325 @@
+package com.rytways.service;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.transaction.Transactional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.rytways.dto.BookedDispatchDetailDTO;
+import com.rytways.dto.VehicleBookingDTO;
+import com.rytways.model.DispatchOrderDetails;
+import com.rytways.model.DispatchOrderHdr;
+import com.rytways.model.SequenceNoForVehicleBooking;
+import com.rytways.model.VehicleBookingDetails;
+import com.rytways.model.VehicleBookingHdr;
+import com.rytways.repository.DispatchOrderHdrRepo;
+import com.rytways.repository.SequenceNoForVehicleBookingRepo;
+import com.rytways.repository.VehicleBookingDetailsRepo;
+import com.rytways.repository.VehicleBookingHdrRepo;
+import com.rytways.repository.VehicleBookingRepo;
+
+@Service
+public class VehicleBookingService {
+	@Autowired
+	private SequenceNoForVehicleBookingRepo sequenceNoForVehicleBookingRepo;
+	@Autowired
+	private VehicleBookingRepo VehicleBookingRepo;
+	@Autowired
+	private VehicleBookingHdrRepo vehicleBookingHdrRepo;
+
+	@Autowired
+	private VehicleBookingDetailsRepo vehicleBookingDetailsRepo;
+
+	@Autowired
+	private DispatchOrderHdrRepo dispatchOrderHdrRepo;
+
+//	@Transactional(readOnly = true)
+	public VehicleBookingHdr getbookingDetails(Long vehicleBookingHdrId) {
+		try {
+			VehicleBookingHdr selctedBooking = vehicleBookingHdrRepo.findByIdWithDetails(vehicleBookingHdrId)
+					.orElseThrow(() -> new RuntimeException(
+							"vehicleBookingHd is not  found with this id: " + vehicleBookingHdrId));
+//			VehicleBookingHdr selctedBooking = selctedBookingOpt.get();
+			return selctedBooking;
+		} catch (Exception e) {
+			throw new RuntimeException("error:" + e.getMessage());
+		}
+	}
+
+	public List<VehicleBookingDTO> getAllBooking() {
+		List<VehicleBookingHdr> allVehBooked = vehicleBookingHdrRepo.findAll();
+		List<VehicleBookingDTO> vehicleBookingDTOs = new ArrayList<VehicleBookingDTO>();
+		for (VehicleBookingHdr vehBook : allVehBooked) {
+			VehicleBookingDTO vehicleBookingDTO = new VehicleBookingDTO();
+			vehicleBookingDTO.setCapacity(vehBook.getCapacity() != null ? vehBook.getCapacity() : BigDecimal.ZERO);
+			vehicleBookingDTO.setCharges(vehBook.getCharges() != null ? vehBook.getCharges() : BigDecimal.ZERO);
+			vehicleBookingDTO.setIsDispatchOrdered(vehBook.getIsDispatchOrdered());
+//			vehicleBookingDTO.setCustomerName(
+//					vehBook.getDispatchOrderHdr() != null && vehBook.getDispatchOrderHdr().getCustomerMaster() != null
+//							? vehBook.getDispatchOrderHdr().getCustomerMaster().getCustomerName()
+//							: "");
+			vehicleBookingDTO.setDeliveryAddress(vehBook.getDeliveryAddress());
+//			vehicleBookingDTO.setDispatchDate(vehBook.getDispatchDate() != null ? vehBook.getDispatchDate() : null);
+//			vehicleBookingDTO.setDispatchNo(vehBook.getDispatchNo());
+			vehicleBookingDTO.setDriverContact(vehBook.getDriverContact());
+			vehicleBookingDTO.setPickUpAddress(vehBook.getPickUpAddress());
+			vehicleBookingDTO.setStatusName(
+					vehBook.getVehicleBookingStatus() != null ? vehBook.getVehicleBookingStatus().getStatusName() : "");
+			vehicleBookingDTO.setTransportName(vehBook.getTransportName());
+			vehicleBookingDTO.setVehicleBookingDate(
+					vehBook.getVehicleBookingDate() != null ? vehBook.getVehicleBookingDate() : null);
+			vehicleBookingDTO.setVehicleBookingHdrId(
+					vehBook.getVehicleBookingHdrId() != null ? vehBook.getVehicleBookingHdrId() : null);
+			vehicleBookingDTO.setVehicleBookingNo(vehBook.getVehicleBookingNo());
+			vehicleBookingDTO.setVehicleNumber(vehBook.getVehicleNumber());
+			vehicleBookingDTO.setVehicleType(
+					vehBook.getVehicleTypeMaster() != null ? vehBook.getVehicleTypeMaster().getVehicleType() : "");
+			vehicleBookingDTOs.add(vehicleBookingDTO);
+		}
+		return vehicleBookingDTOs;
+	}
+
+//	public VehicleBooking bookVehicle(VehicleBooking vehicleBooking) {
+////		vehicleBooking
+//		String vehicleBookNo = getNextVehicleBookingNo(LocalDate.now());
+//		vehicleBooking.setVehicleBookingNo(vehicleBookNo);
+//		vehicleBooking.setVehicleBookingStatusId(1l);
+//		return VehicleBookingRepo.save(vehicleBooking);
+//
+//	}
+	@Transactional
+	public VehicleBookingHdr bookVehicle(VehicleBookingHdr bookingHdr) {
+		List<VehicleBookingDetails> incomingDetails = bookingHdr.getVehicleBookingDetails();
+		bookingHdr.setVehicleBookingDetails(null);
+		String vehicleBookNo = getNextVehicleBookingNo(LocalDate.now());
+		bookingHdr.setVehicleBookingNo(vehicleBookNo);
+		bookingHdr.setVehicleBookingDate(LocalDate.now());
+		bookingHdr.setVehicleBookingStatusId(1L);
+		VehicleBookingHdr savedHdr = vehicleBookingHdrRepo.save(bookingHdr);
+
+		List<VehicleBookingDetails> savedDetailsList = new ArrayList<>();
+		if (incomingDetails != null) {
+			for (VehicleBookingDetails det : incomingDetails) {
+				det.setVehicleBookingHdrId(savedHdr.getVehicleBookingHdrId());
+				if (det.getDispatchOrderHdrId() != null) {
+					DispatchOrderHdr hdr = dispatchOrderHdrRepo.findById(det.getDispatchOrderHdrId()).orElseThrow(
+							() -> new RuntimeException("DispatchOrderHdr not found: " + det.getDispatchOrderHdrId()));
+					det.setDispatchNo(hdr.getDispatchNo());
+					det.setDispatchDate(hdr.getDispatchDate());
+				}
+				savedDetailsList.add(vehicleBookingDetailsRepo.save(det));
+			}
+		}
+
+		savedHdr.setVehicleBookingDetails(savedDetailsList);
+		return vehicleBookingHdrRepo.save(savedHdr);
+	}
+
+	@Transactional
+	public VehicleBookingHdr addDispatchOrdersToBooking(Long vehicleBookingHdrId, List<Long> dispatchOrderHdrIds) {
+
+		try {
+			VehicleBookingHdr hdr = vehicleBookingHdrRepo.findById(vehicleBookingHdrId)
+
+					.orElseThrow(() -> new RuntimeException("VehicleBookingHdr not found: " + vehicleBookingHdrId));
+
+			List<VehicleBookingDetails> currentDetails = hdr.getVehicleBookingDetails();
+			if (currentDetails == null) {
+				currentDetails = new ArrayList<>();
+				hdr.setVehicleBookingDetails(currentDetails);
+			}
+
+			if (dispatchOrderHdrIds != null) {
+				for (Long doHdrId : dispatchOrderHdrIds) {
+					DispatchOrderHdr doHdr = dispatchOrderHdrRepo.findById(doHdrId)
+							.orElseThrow(() -> new RuntimeException("DispatchOrderHdr not found: " + doHdrId));
+					doHdr.setIsVehicleBooked("Yes");
+					dispatchOrderHdrRepo.save(doHdr);
+					VehicleBookingDetails det = new VehicleBookingDetails();
+					det.setVehicleBookingHdrId(hdr.getVehicleBookingHdrId());
+					det.setDispatchOrderHdrId(doHdr.getDispatchOrderHdrId());
+					det.setDispatchNo(doHdr.getDispatchNo());
+					det.setDispatchDate(doHdr.getDispatchDate());
+					currentDetails.add(vehicleBookingDetailsRepo.save(det));
+				}
+			}
+			hdr.setIsDispatchOrdered("Yes");
+			return vehicleBookingHdrRepo.save(hdr);
+		} catch (Exception e) {
+			throw new RuntimeException("error:" + e.getMessage());
+		}
+	}
+
+	public String getNextVehicleBookingNo(LocalDate date) {
+		if (date == null) {
+			date = LocalDate.now();
+		}
+		String yearStr = getFinancialYear(date);
+
+		SequenceNoForVehicleBooking sequence = sequenceNoForVehicleBookingRepo.findByFinancialYear(yearStr)
+				.orElseGet(() -> {
+					SequenceNoForVehicleBooking newSeq = new SequenceNoForVehicleBooking();
+					newSeq.setFinancialYear(yearStr);
+					newSeq.setSequenceNo(0l);
+					newSeq.setLength(4l);
+					newSeq.setPrefix("VB");
+					return newSeq;
+				});
+
+		long newSequenceNo = sequence.getSequenceNo() + 1;
+		sequence.setSequenceNo(newSequenceNo);
+		sequenceNoForVehicleBookingRepo.save(sequence);
+		return String.format("%s-%s-%0" + sequence.getLength() + "d", sequence.getPrefix(), yearStr, newSequenceNo);
+	}
+
+	private String getFinancialYear(LocalDate date) {
+		if (date == null) {
+			date = LocalDate.now();
+		}
+		int year = date.getYear();
+		int month = date.getMonthValue();
+
+		int startYear;
+		int endYear;
+
+		if (month >= 4) { // April to December
+			startYear = year;
+			endYear = year + 1;
+		} else { // January to March
+			startYear = year - 1;
+			endYear = year;
+		}
+
+		return String.format("%02d-%02d", startYear % 100, endYear % 100);
+	}
+
+//	public List<DispatchOrderDetails> getBookedDispatchDetailsByBookingId(Long vehicleBookingHdrId) {
+//		VehicleBookingHdr bookingHdr = vehicleBookingHdrRepo.findById(vehicleBookingHdrId)
+//				.orElseThrow(() -> new RuntimeException("VehicleBookingHdr not found: " + vehicleBookingHdrId));
+//
+//		List<DispatchOrderDetails> result = new ArrayList<>();
+//		if (bookingHdr.getVehicleBookingDetails() == null) {
+//			return result;
+//		}
+//
+//		for (VehicleBookingDetails vbd : bookingHdr.getVehicleBookingDetails()) {
+//			DispatchOrderHdr doHdr = vbd.getDispatchOrderHdr();
+//			if (doHdr == null && vbd.getDispatchOrderHdrId() != null) {
+//				doHdr = dispatchOrderHdrRepo.findById(vbd.getDispatchOrderHdrId()).orElse(null);
+//			}
+//			if (doHdr != null && doHdr.getDispatchOrderDetails() != null) {
+//				result.addAll(doHdr.getDispatchOrderDetails());
+//			}
+//		}
+//		return result;
+//	}
+
+	public List<DispatchOrderHdr> getEditDispatchOrdersByBookingId(Long vehicleBookingHdrId) {
+		VehicleBookingHdr bookingHdr = vehicleBookingHdrRepo.findById(vehicleBookingHdrId)
+				.orElseThrow(() -> new RuntimeException("VehicleBookingHdr not found: " + vehicleBookingHdrId));
+
+		List<Long> bookedIds = new ArrayList<>();
+		List<DispatchOrderHdr> mergedDos = new ArrayList<>();
+
+		if (bookingHdr.getVehicleBookingDetails() != null) {
+			for (VehicleBookingDetails vbd : bookingHdr.getVehicleBookingDetails()) {
+				Long hdrId = vbd.getDispatchOrderHdrId();
+				if (hdrId != null && !bookedIds.contains(hdrId)) {
+					bookedIds.add(hdrId);
+					DispatchOrderHdr doHdr = vbd.getDispatchOrderHdr() != null ? vbd.getDispatchOrderHdr()
+							: dispatchOrderHdrRepo.findById(hdrId).orElse(null);
+					if (doHdr != null) {
+						mergedDos.add(doHdr);
+					}
+				}
+			}
+		}
+
+		for (DispatchOrderHdr doItem : dispatchOrderHdrRepo.findAll()) {
+			if (!bookedIds.contains(doItem.getDispatchOrderHdrId())
+					&& !"Yes".equalsIgnoreCase(doItem.getIsVehicleBooked())) {
+				mergedDos.add(doItem);
+			}
+		}
+		return mergedDos;
+	}
+
+	public List<BookedDispatchDetailDTO> getBookedDispatchDetailsByBookingId(Long vehicleBookingHdrId) {
+		try {
+			VehicleBookingHdr bookingHdr = vehicleBookingHdrRepo.findById(vehicleBookingHdrId)
+					.orElseThrow(() -> new RuntimeException("VehicleBookingHdr not found: " + vehicleBookingHdrId));
+
+			List<BookedDispatchDetailDTO> list = new ArrayList<>();
+			if (bookingHdr.getVehicleBookingDetails() == null) {
+				return list;
+			}
+
+			for (VehicleBookingDetails vbd : bookingHdr.getVehicleBookingDetails()) {
+				DispatchOrderHdr doHdr = vbd.getDispatchOrderHdr();
+				if (doHdr == null && vbd.getDispatchOrderHdrId() != null) {
+					doHdr = dispatchOrderHdrRepo.findById(vbd.getDispatchOrderHdrId()).orElse(null);
+				}
+				if (doHdr == null || doHdr.getDispatchOrderDetails() == null) {
+					continue;
+				}
+
+				String custName = doHdr.getCustomerMaster() != null ? doHdr.getCustomerMaster().getCustomerName() : "";
+
+				for (DispatchOrderDetails det : doHdr.getDispatchOrderDetails()) {
+					BookedDispatchDetailDTO dto = new BookedDispatchDetailDTO();
+					dto.setDispatchNo(doHdr.getDispatchNo() != null ? doHdr.getDispatchNo() : "");
+					dto.setDispatchDate(doHdr.getDispatchDate() != null ? doHdr.getDispatchDate() : null);
+					dto.setCustomer(custName);
+					dto.setPoNumber(det.getPoNumber());
+					dto.setOrderId(det.getOrderId());
+
+					BigDecimal ordQty = det.getQuantity() != null ? det.getQuantity() : BigDecimal.ZERO;
+					dto.setOrderQty(ordQty);
+
+					String prodName = det.getProductQuality() != null ? det.getProductQuality()
+							: (det.getProduct() != null ? det.getProduct().getQuality() : "");
+					dto.setProduct(prodName);
+
+					dto.setGsm(det.getGsm());
+					dto.setSize(det.getSize());
+					dto.setSizeA(det.getSizeA());
+					dto.setSizeB(det.getSizeB());
+
+					BigDecimal bQty = BigDecimal.ZERO;
+					BigDecimal mQty = BigDecimal.ZERO;
+					BigDecimal fQty = BigDecimal.ZERO;
+					if (det.getDispatchOrderLoadPosition() != null) {
+						bQty = det.getDispatchOrderLoadPosition().getBackQty() != null
+								? det.getDispatchOrderLoadPosition().getBackQty()
+								: BigDecimal.ZERO;
+						mQty = det.getDispatchOrderLoadPosition().getMiddleQty() != null
+								? det.getDispatchOrderLoadPosition().getMiddleQty()
+								: BigDecimal.ZERO;
+						fQty = det.getDispatchOrderLoadPosition().getFrontQty() != null
+								? det.getDispatchOrderLoadPosition().getFrontQty()
+								: BigDecimal.ZERO;
+					}
+
+					BigDecimal planQty = bQty.add(mQty).add(fQty);
+					BigDecimal balQty = det.getBalanceQty() != null ? det.getBalanceQty() : ordQty.subtract(planQty);
+
+					dto.setBackQty(bQty);
+					dto.setMiddleQty(mQty);
+					dto.setFrontQty(fQty);
+					dto.setPlannedQty(planQty);
+					dto.setBalanceQty(balQty);
+
+					list.add(dto);
+				}
+			}
+			return list;
+		} catch (Exception e) {
+			throw new RuntimeException(" error:" + e.getMessage());
+		}
+	}
+}
