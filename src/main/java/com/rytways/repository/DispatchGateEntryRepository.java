@@ -11,6 +11,6 @@ import com.rytways.model.DispatchGateEntry;
 public interface DispatchGateEntryRepository
         extends JpaRepository<DispatchGateEntry, Long> {
 
-	Optional<DispatchGateEntry> findByVehicleBookingId(Long vehicleBookingId);
+	Optional<DispatchGateEntry> findByVehicleBookingHdrId(Long vehicleBookingId);
 
 }

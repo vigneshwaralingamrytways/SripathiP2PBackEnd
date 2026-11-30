@@ -3,10 +3,6 @@ package com.rytways.dto;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import javax.persistence.Column;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
-
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -34,7 +30,10 @@ public class CoDetailDTO {
 	
 	private String orderId;
 	
-	private LocalDate orderDate;
+	private LocalDate ccDate;
+	private String poNumber;
+	private LocalDate poDate;
 	
-	private BigDecimal reamWeight;	
+	private String customerName;
+	private Long coDetailId;
 }

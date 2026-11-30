@@ -66,6 +66,7 @@ public class DispatchOrderHdr {
 	private String isDetailSaved = "No";
 	private String isVehicleBooked="No";
 	private String isInvoiced="No";
+	private String destination;
 	@Transient
 	private LocalDate fromDate;
 

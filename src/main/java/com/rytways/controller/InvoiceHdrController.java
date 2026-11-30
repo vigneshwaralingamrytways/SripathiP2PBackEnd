@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
+import com.rytways.dto.CoDetailDTO;
 import com.rytways.dto.LoadOptionsDto;
 import com.rytways.dto.LoadOptionsStringDto;
 import com.rytways.model.CfsInvoiceHdr;
@@ -67,11 +68,20 @@ public class InvoiceHdrController {
 				productCategoryId, isNoteBook);
 		return new ResponseEntity<>(invoices, HttpStatus.OK);
 	}
+
 	@PostMapping("/getCoHdrsByCustomerForExp")
 	public ResponseEntity<List<CoDetail>> getCoHdrsByCustomerForExp(@RequestParam Long dealerDirectCustomer,
 			@RequestParam Long customer, @RequestParam Long productCategoryId, @RequestParam String isNoteBook) {
 		List<CoDetail> invoices = invoiceDetailService.getCoHdrsByCustomerForExp(dealerDirectCustomer, customer,
 				productCategoryId, isNoteBook);
+		return new ResponseEntity<>(invoices, HttpStatus.OK);
+	}
+
+	@PostMapping("/getCoHdrsByCustomerForDO")
+	public ResponseEntity<List<CoDetailDTO>> getCoHdrsByCustomerForDO(@RequestParam(required = false) Long customerId,
+			@RequestParam(required = false) Long dispatchOrderHdrId) {
+		List<CoDetailDTO> invoices = invoiceDetailService.getCoHdrsByCustomerForDO(customerId, dispatchOrderHdrId);
+
 		return new ResponseEntity<>(invoices, HttpStatus.OK);
 	}
 
@@ -92,7 +102,7 @@ public class InvoiceHdrController {
 	@PostMapping("/loadDataForExpInvoice")
 	public ResponseEntity<Page<InvoiceHdr>> loadDataForExpInvoice(@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "25") int size) {
-		int safeSize = Math.min(size, 100);  
+		int safeSize = Math.min(size, 100);
 		Pageable pageable = PageRequest.of(page, safeSize,
 				Sort.by(Sort.Order.desc("invoiceDate"), Sort.Order.desc("invoiceId")));
 		return ResponseEntity.ok(invoiceDetailService.loadDataForExpInvoice(pageable));

@@ -45,6 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import com.rytways.Categories.ActiveStatus;
+import com.rytways.dto.CoDetailDTO;
 import com.rytways.dto.LoadOptionsDto;
 import com.rytways.dto.LoadOptionsStringDto;
 import com.rytways.helper.DiscountColumn;
@@ -62,6 +63,8 @@ import com.rytways.model.ContainerDetails;
 import com.rytways.model.CustomerMaster;
 import com.rytways.model.DeliveryNoteDetail;
 import com.rytways.model.DeliveryNoteHdr;
+import com.rytways.model.DispatchOrderDetails;
+import com.rytways.model.DispatchOrderHdr;
 import com.rytways.model.ExcessPercentRuleForInvoice;
 import com.rytways.model.ExportInvoiceDetail;
 import com.rytways.model.ExportInvoiceHdr;
@@ -94,6 +97,7 @@ import com.rytways.repository.ContainerDetailRepo;
 import com.rytways.repository.CustomerInvoiceCreditNoteRepo;
 import com.rytways.repository.CustomerRepository;
 import com.rytways.repository.DispatchDeliveryAddressRepo;
+import com.rytways.repository.DispatchOrderHdrRepo;
 import com.rytways.repository.ExcessPercentRuleForInvoiceRepo;
 import com.rytways.repository.FscCertificateDetailsRepo;
 import com.rytways.repository.InvoiceCompanyRepo;
@@ -135,7 +139,8 @@ public class InvoiceDetailService {
 
 	@Autowired
 	private SequenceNoForInvoiceRepo sequenceNoForInvoiceRepo;
-
+	@Autowired
+	private DispatchOrderHdrRepo dispatchOrderHdrRepo;
 	@Autowired
 	private DispatchDeliveryAddressRepo dispatchDeliveryAddressRepo;
 
@@ -239,8 +244,10 @@ public class InvoiceDetailService {
 
 			boolean isApprovalRequired = false;
 
-			Optional<ManageUnitLedger> voucherType = manageUnitLedgerRepo.findById(invoiceHdr.getVoucherTypeId());
-
+//			Optional<ManageUnitLedger> voucherType = manageUnitLedgerRepo.findById(invoiceHdr.getVoucherTypeId());
+			Optional<ManageUnitLedger> voucherType = invoiceHdr.getVoucherTypeId() != null
+					? manageUnitLedgerRepo.findById(invoiceHdr.getVoucherTypeId())
+					: Optional.empty();
 			List<InvoiceDiscount> discountItems = invoiceHdr.getInvoiceDiscount() != null
 					? invoiceHdr.getInvoiceDiscount()
 					: Collections.emptyList();
@@ -362,7 +369,10 @@ public class InvoiceDetailService {
 					if (qtyInMt.compareTo(det.getQuantity()) > 0) {
 						isApprovalRequired = true;
 					}
-
+					if (det.getRowId() == null) {
+						throw new RuntimeException(
+								"CO Detail rowId cannot be null for item: " + det.getProductQuality());
+					}
 					CoDetail coDetail = coDetailRepo.findById(det.getRowId())
 							.orElseThrow(() -> new RuntimeException("CO Detail not found"));
 
@@ -1211,7 +1221,16 @@ public class InvoiceDetailService {
 			BigDecimal totalCashDiscountAmount = BigDecimal.ZERO;
 
 			// find CD from discount list
-			for (InvoiceDiscount disc : updatedHdr.getInvoiceDiscount()) {
+//			for (InvoiceDiscount disc : updatedHdr.getInvoiceDiscount()) {
+//				if ("Yes".equalsIgnoreCase(disc.getIsApplicable())
+//						&& ("Cash Discount".equalsIgnoreCase(disc.getDiscountName())
+//								|| "CD".equalsIgnoreCase(disc.getDiscountName()))) {
+
+			List<InvoiceDiscount> discountItems = updatedHdr.getInvoiceDiscount() != null
+					? updatedHdr.getInvoiceDiscount()
+					: Collections.emptyList();
+
+			for (InvoiceDiscount disc : discountItems) {
 				if ("Yes".equalsIgnoreCase(disc.getIsApplicable())
 						&& ("Cash Discount".equalsIgnoreCase(disc.getDiscountName())
 								|| "CD".equalsIgnoreCase(disc.getDiscountName()))) {
@@ -1229,8 +1248,10 @@ public class InvoiceDetailService {
 			// =====================================================
 			for (InvoiceDetail det : existing.getInvoiceDetails()) {
 
-				invoiceDiscountRepo.deleteByInvoiceItemId(det.getInvoiceItemId());
-
+//				invoiceDiscountRepo.deleteByInvoiceItemId(det.getInvoiceItemId());
+				if (updatedHdr.getInvoiceDiscount() != null) {
+					invoiceDiscountRepo.deleteByInvoiceItemId(det.getInvoiceItemId());
+				}
 				String oldMapped = oldMappedValueMap.get(det.getInvoiceItemId());
 				String newMapped = det.getProductQuality() + "-" + det.getGsm() + "-" + det.getSizeA() + "-"
 						+ det.getSizeB();
@@ -1334,8 +1355,8 @@ public class InvoiceDetailService {
 
 				for (InvoiceDiscount disc : updatedHdr.getInvoiceDiscount()) {
 
-					if (!"Yes".equalsIgnoreCase(disc.getIsApplicable()))
-						continue;
+//					if (!"Yes".equalsIgnoreCase(disc.getIsApplicable()))
+//						continue;
 
 					boolean isMatched = false;
 
@@ -1421,9 +1442,19 @@ public class InvoiceDetailService {
 						isMatched = true;
 						if (isValueChanged)
 							isApprovalRequired = true;
-					} else {
+//					} else {
+//						for (String item : disc.getLineItems()) {
+//							if (item.equalsIgnoreCase(newMapped)) {
+//								isMatched = true;
+//								if (isValueChanged)
+//									isApprovalRequired = true;
+//								break;
+//							}
+//						}
+//					}
+					} else if (disc.getLineItems() != null && !disc.getLineItems().isEmpty()) {
 						for (String item : disc.getLineItems()) {
-							if (item.equalsIgnoreCase(newMapped)) {
+							if (item != null && item.equalsIgnoreCase(newMapped)) {
 								isMatched = true;
 								if (isValueChanged)
 									isApprovalRequired = true;
@@ -1437,6 +1468,11 @@ public class InvoiceDetailService {
 						BeanUtils.copyProperties(disc, newDisc);
 						newDisc.setId(null);
 						newDisc.setInvoiceItemId(det.getInvoiceItemId());
+						String applicableValue = disc.getIsApplicable();
+						if (applicableValue == null || applicableValue.trim().isEmpty()) {
+							applicableValue = "No";
+						}
+						newDisc.setIsApplicable(applicableValue);
 
 						BigDecimal discAmt = BigDecimal.ZERO;
 						if (disc.getDiscountPercentage() != null) {
@@ -2269,8 +2305,19 @@ public class InvoiceDetailService {
 			// ========================================
 			// 6?? RETURN UPDATED INVOICE
 			// ========================================
-			return invoiceHdrRepo.findById(updatedHdr.getInvoiceId())
+//			return invoiceHdrRepo.findById(updatedHdr.getInvoiceId())
+//					.orElseThrow(() -> new RuntimeException("Invoice not found"));
+			InvoiceHdr result = invoiceHdrRepo.findById(updatedHdr.getInvoiceId())
 					.orElseThrow(() -> new RuntimeException("Invoice not found"));
+
+			List<Long> itemIds = result.getInvoiceDetails().stream().map(InvoiceDetail::getInvoiceItemId)
+					.filter(Objects::nonNull).collect(Collectors.toList());
+
+			if (!itemIds.isEmpty()) {
+				result.setInvoiceDiscount(invoiceDiscountRepo.findByInvoiceItemIdIn(itemIds));
+			}
+
+			return result;
 		} catch (
 
 		Exception e) {
@@ -2346,6 +2393,75 @@ public class InvoiceDetailService {
 		}
 		System.out.println("Detail size :" + details.size());
 		return details;
+	}
+
+	public List<CoDetailDTO> getCoHdrsByCustomerForDO(Long customerIds, Long dispatchOrderHdrId) {
+
+		List<CoDetailDTO> dtos = new ArrayList<>();
+
+		Optional<DispatchOrderHdr> hdrOpt = dispatchOrderHdrId != null
+				? dispatchOrderHdrRepo.findById(dispatchOrderHdrId)
+				: null;
+		DispatchOrderHdr hdr = hdrOpt.get();
+		if (hdr != null && "Yes".equalsIgnoreCase(hdr.getIsDetailSaved())) {
+			for (DispatchOrderDetails det : hdr.getDispatchOrderDetails()) {
+				CoDetailDTO dto = new CoDetailDTO();
+				dto.setProductQuality(det.getProductQuality());
+				dto.setGsm(det.getGsm());
+				dto.setSizeA(det.getSizeA());
+				dto.setSizeB(det.getSizeB());
+				dto.setQuantity(det.getQuantity());
+				dto.setStdPrice(det.getStdPrice());
+				dto.setOrderId(det.getOrderId());
+				dto.setPoNumber(det.getPoNumber());
+				dto.setCcDate(det.getCcDate());
+				dto.setCoDetailId(det.getCoDetailsId());
+				dto.setCustomerName(
+						det.getCustomerId() != null
+								? customerRepository.findById(det.getCustomerId()).map(CustomerMaster::getCustomerName)
+										.orElse("")
+								: "");
+				dto.setPoDate(det.getOrderDate());
+				dtos.add(dto);
+			}
+			return dtos;
+		}
+		if (customerIds == null) {
+			return dtos;
+		}
+		List<Object[]> arrObject = coDetailRepo.findByCoHdrsByCustomerForDOCustomerId(customerIds);
+
+		for (Object[] arr : arrObject) {
+			String quality = arr[0] != null ? arr[0].toString() : null;
+			BigDecimal gsm = arr[1] != null ? new BigDecimal(arr[1].toString()) : BigDecimal.ZERO;
+			BigDecimal sizeA = arr[2] != null ? new BigDecimal(arr[2].toString()) : BigDecimal.ZERO;
+			BigDecimal sizeB = arr[3] != null ? new BigDecimal(arr[3].toString()) : BigDecimal.ZERO;
+			BigDecimal qty = arr[4] != null ? new BigDecimal(arr[4].toString()) : BigDecimal.ZERO;
+			Double stdPrice = arr[5] != null ? Double.valueOf(arr[5].toString()) : 0.0;
+			String orderId = arr[6] != null ? arr[6].toString() : null;
+			String poNo = arr[7] != null ? arr[7].toString() : "";
+			String ccDateStr = arr[8] != null ? arr[8].toString() : "";
+			LocalDate ccDate = !ccDateStr.isEmpty() ? LocalDate.parse(ccDateStr.substring(0, 10)) : null;
+			String customerName = arr[9] != null ? arr[9].toString() : "";
+			LocalDate poDate = arr[10] != null ? ((java.sql.Date) arr[10]).toLocalDate() : null;
+			Long coDetailId = arr[11] != null ? Long.parseLong(arr[11].toString()) : null;
+			CoDetailDTO dto = new CoDetailDTO();
+			dto.setProductQuality(quality);
+			dto.setGsm(gsm);
+			dto.setSizeA(sizeA);
+			dto.setSizeB(sizeB);
+			dto.setQuantity(qty);
+			dto.setStdPrice(stdPrice);
+			dto.setOrderId(orderId);
+			dto.setPoNumber(poNo);
+			dto.setCcDate(ccDate);
+			dto.setCustomerName(customerName);
+			dto.setPoDate(poDate);
+			dto.setCoDetailId(coDetailId);
+			dtos.add(dto);
+		}
+
+		return dtos;
 	}
 
 	public List<InvoiceHdr> loadData() {

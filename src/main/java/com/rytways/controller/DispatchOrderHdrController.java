@@ -93,7 +93,7 @@ public class DispatchOrderHdrController {
 		return ResponseEntity.ok(result);
 	}
 
-	@PostMapping("/updateTime")
+	@PostMapping("/saveLoadPositions")
 	public List<DispatchOrderDetails> saveLoadPositions(@RequestBody List<DispatchOrderDetails> dispatchOrderDetails) {
 		return dispatchOrderHdrService.saveLoadPositions(dispatchOrderDetails);
 	}

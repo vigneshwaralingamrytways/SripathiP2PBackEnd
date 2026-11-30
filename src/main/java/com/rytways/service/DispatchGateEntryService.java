@@ -54,10 +54,10 @@ public class DispatchGateEntryService {
 		}
 
 //		return dispatchGateEntryRepository.save(entry);
-		DispatchGateEntry existing = dispatchGateEntryRepository.findByVehicleBookingId(entry.getVehicleBookingId())
-				.orElse(new DispatchGateEntry());
+		DispatchGateEntry existing = dispatchGateEntryRepository
+				.findByVehicleBookingHdrId(entry.getVehicleBookingHdrId()).orElse(new DispatchGateEntry());
 
-		existing.setVehicleBookingId(entry.getVehicleBookingId());
+		existing.setVehicleBookingHdrId(entry.getVehicleBookingHdrId());
 
 		existing.setDrivingLicense(entry.getDrivingLicense());
 		existing.setVehicleFitnessCertificate(entry.getVehicleFitnessCertificate());
@@ -83,7 +83,7 @@ public class DispatchGateEntryService {
 ////		if (vehicleBookingOpt.isPresent()) {
 ////			vehicleBooking = vehicleBookingOpt.get();
 ////		}
-////		Optional<VehicleBooking> vBoookopt = vehicleBookingRepo.findByVehicleBookingId(entry.getVehicleBookingId());
+////		Optional<VehicleBooking> vBoookopt = vehicleBookingRepo.findByVehicleBookingHdrId(entry.getVehicleBookingId());
 //		Optional<VehicleBooking> vehicleBookingOpt = vehicleBookingRepo
 //				.findTopByVehicleNumberOrderByVehicleBookingIdDesc(entry.getVehicleNumber());
 //		VehicleBooking vehicleBooking = null;
@@ -92,7 +92,7 @@ public class DispatchGateEntryService {
 //		}
 //
 //		Optional<DispatchGateEntry> dispatchGateEntryOpt = dispatchGateEntryRepository
-//				.findByVehicleBookingId(vehicleBooking.getVehicleBookingId());
+//				.findByVehicleBookingHdrId(vehicleBooking.getVehicleBookingId());
 //		DispatchGateEntry dispatchGateEntry = null;
 //		if (dispatchGateEntryOpt.isPresent()) {
 //			dispatchGateEntry = dispatchGateEntryOpt.get();
@@ -116,7 +116,7 @@ public class DispatchGateEntryService {
 		for (VehicleBooking booking : bookings) {
 
 			Optional<DispatchGateEntry> dispatchOpt = dispatchGateEntryRepository
-					.findByVehicleBookingId(booking.getVehicleBookingId());
+					.findByVehicleBookingHdrId(booking.getVehicleBookingId());
 
 			if (!dispatchOpt.isPresent()) {
 				continue;
@@ -156,54 +156,112 @@ public class DispatchGateEntryService {
 		return entry;
 	}
 
+//
+//	public DispatchGateEntry updateDateAndTime(DispatchGateEntry entry) {
+//
+//		try {
+//			if (entry.getVehicleBookingId() == null) {
+//				throw new RuntimeException("vehicleBookingId is required");
+//			}
+//			String type = entry.getTypeOfTime();
+//			if (type == null || type.trim().isEmpty()) {
+//				throw new RuntimeException("typeOfTime is required (InTime / OutTime)");
+//			}
+//			if (!"InTime".equalsIgnoreCase(type) && !"OutTime".equalsIgnoreCase(type)) {
+//				throw new RuntimeException("Invalid typeOfTime. Allowed: InTime, OutTime");
+//			}
+//			DispatchGateEntry dispatchGateEntry = dispatchGateEntryRepository
+//					.findByVehicleBookingHdrId(entry.getVehicleBookingId()).orElseGet(() -> {
+//						DispatchGateEntry newEntry = new DispatchGateEntry();
+//						newEntry.setVehicleBookingId(entry.getVehicleBookingId());
+//						return newEntry;
+//					});
+//
+//			LocalDateTime currTime = LocalDateTime.now().withNano(0);
+//
+//			if ("InTime".equalsIgnoreCase(type)) {
+//
+//				if (dispatchGateEntry.getInTime() != null) {
+//					throw new RuntimeException("In Time already captured");
+//				}
+//				dispatchGateEntry.setInTime(currTime);
+//
+//			} else if ("OutTime".equalsIgnoreCase(type)) {
+//
+//				if (dispatchGateEntry.getInTime() == null) {
+//					throw new RuntimeException("Please capture In Time first");
+//				}
+//				if (dispatchGateEntry.getOutTime() != null) {
+//					throw new RuntimeException("Out Time already captured");
+//				}
+//				if (!currTime.isAfter(dispatchGateEntry.getInTime())) {
+//					throw new RuntimeException("Out Time must be greater than In Time");
+//				}
+//				dispatchGateEntry.setOutTime(currTime);
+//				Duration elapsed = Duration.between(dispatchGateEntry.getInTime(), dispatchGateEntry.getOutTime());
+//				dispatchGateEntry.setDispatchedTime(elapsed);
+//
+//			} else {
+//				throw new RuntimeException("Invalid Time Type");
+//			}
+//			return dispatchGateEntry;
+//		} catch (Exception e) {
+//			throw new RuntimeException("error:" + e.getMessage());
+//		}
+//	}
 	public DispatchGateEntry updateDateAndTime(DispatchGateEntry entry) {
-
 		try {
-			if (entry.getVehicleBookingId() == null) {
+			if (entry.getVehicleBookingHdrId() == null) {
 				throw new RuntimeException("vehicleBookingId is required");
 			}
 			String type = entry.getTypeOfTime();
 			if (type == null || type.trim().isEmpty()) {
 				throw new RuntimeException("typeOfTime is required (InTime / OutTime)");
 			}
-			if (!"InTime".equalsIgnoreCase(type) && !"OutTime".equalsIgnoreCase(type)) {
-				throw new RuntimeException("Invalid typeOfTime. Allowed: InTime, OutTime");
-			}
-			DispatchGateEntry dispatchGateEntry = dispatchGateEntryRepository
-					.findByVehicleBookingId(entry.getVehicleBookingId()).orElseGet(() -> {
-						DispatchGateEntry newEntry = new DispatchGateEntry();
-						newEntry.setVehicleBookingId(entry.getVehicleBookingId());
-						return newEntry;
-					});
 
 			LocalDateTime currTime = LocalDateTime.now().withNano(0);
 
 			if ("InTime".equalsIgnoreCase(type)) {
+//				Optional<DispatchGateEntry> existingOpt = dispatchGateEntryRepository
+//						.findByVehicleBookingHdrId(entry.getVehicleBookingHdrId());
+//				if (existingOpt.isPresent()) {
+//					throw new RuntimeException("Gate entry / In Time already created for this booking");
+//				}
+//
+//				DispatchGateEntry newEntry = new DispatchGateEntry();
+//				newEntry.setVehicleBookingHdrId(entry.getVehicleBookingHdrId());
+//				newEntry.setInTime(currTime);
+//				return dispatchGateEntryRepository.save(newEntry);
+				DispatchGateEntry gateEntry = dispatchGateEntryRepository
+						.findByVehicleBookingHdrId(entry.getVehicleBookingHdrId()).orElseGet(DispatchGateEntry::new);
 
-				if (dispatchGateEntry.getInTime() != null) {
-					throw new RuntimeException("In Time already captured");
-				}
-				dispatchGateEntry.setInTime(currTime);
-
+				gateEntry.setVehicleBookingHdrId(entry.getVehicleBookingHdrId());
+				gateEntry.setInTime(currTime);
+				return dispatchGateEntryRepository.save(gateEntry);
 			} else if ("OutTime".equalsIgnoreCase(type)) {
+				DispatchGateEntry existingEntry = dispatchGateEntryRepository
+						.findByVehicleBookingHdrId(entry.getVehicleBookingHdrId())
+						.orElseThrow(() -> new RuntimeException("Please capture In Time first"));
 
-				if (dispatchGateEntry.getInTime() == null) {
+				if (existingEntry.getInTime() == null) {
 					throw new RuntimeException("Please capture In Time first");
 				}
-				if (dispatchGateEntry.getOutTime() != null) {
+				if (existingEntry.getOutTime() != null) {
 					throw new RuntimeException("Out Time already captured");
 				}
-				if (!currTime.isAfter(dispatchGateEntry.getInTime())) {
+				if (!currTime.isAfter(existingEntry.getInTime())) {
 					throw new RuntimeException("Out Time must be greater than In Time");
 				}
-				dispatchGateEntry.setOutTime(currTime);
-				Duration elapsed = Duration.between(dispatchGateEntry.getInTime(), dispatchGateEntry.getOutTime());
-				dispatchGateEntry.setDispatchedTime(elapsed);
+
+				existingEntry.setOutTime(currTime);
+				Duration elapsed = Duration.between(existingEntry.getInTime(), existingEntry.getOutTime());
+				existingEntry.setDispatchedTime(elapsed);
+
+				return dispatchGateEntryRepository.save(existingEntry);
 
 			} else {
-				throw new RuntimeException("Invalid Time Type");
+				throw new RuntimeException("Invalid typeOfTime. Allowed: InTime, OutTime");
 			}
-			return dispatchGateEntry;
 		} catch (Exception e) {
 			throw new RuntimeException("error:" + e.getMessage());
 		}
@@ -215,7 +273,7 @@ public class DispatchGateEntryService {
 
 		DispatchGateEntry response = new DispatchGateEntry();
 		response.setDispatchGateEntryId(entry.getDispatchGateEntryId());
-		response.setVehicleBookingId(entry.getVehicleBookingId());
+		response.setVehicleBookingHdrId(entry.getVehicleBookingHdrId());
 		response.setWeighmentDate(entry.getWeighmentDate());
 		response.setWeighmentNo(entry.getWeighmentNo());
 		response.setEmptyWeight(entry.getEmptyWeight());
@@ -225,9 +283,18 @@ public class DispatchGateEntryService {
 	}
 
 	public Map<String, Object> saveWeighment(Map<String, Object> req) {
-		Long vehicleBookingId = req.get("vehicleBookingId") != null
-				? Long.valueOf(req.get("vehicleBookingId").toString())
-				: null;
+		Long vehicleBookingHdrId = req.get("vehicleBookingHdrId") != null
+				? Long.valueOf(req.get("vehicleBookingHdrId").toString())
+				: (req.get("vehicleBookingId") != null ? Long.valueOf(req.get("vehicleBookingId").toString()) : null);
+
+		if (vehicleBookingHdrId == null) {
+			throw new RuntimeException("vehicleBookingHdrId is required");
+		}
+
+		DispatchGateEntry entry = dispatchGateEntryRepository.findByVehicleBookingHdrId(vehicleBookingHdrId)
+				.orElseThrow(() -> new RuntimeException(
+						"DispatchGateEntry not found for vehicleBookingHdrId: " + vehicleBookingHdrId));
+
 		String weighmentDateStr = req.get("weighmentDate") != null ? req.get("weighmentDate").toString() : null;
 		String weighmentNo = req.get("weighmentNo") != null ? req.get("weighmentNo").toString() : "";
 		BigDecimal emptyWeight = req.get("emptyWeight") != null ? new BigDecimal(req.get("emptyWeight").toString())
@@ -236,12 +303,6 @@ public class DispatchGateEntryService {
 				? new BigDecimal(req.get("fullLoadWeight").toString())
 				: BigDecimal.ZERO;
 		BigDecimal netWeight = fullLoadWeight.subtract(emptyWeight);
-
-		DispatchGateEntry entry = dispatchGateEntryRepository.findByVehicleBookingId(vehicleBookingId).orElseGet(() -> {
-			DispatchGateEntry e = new DispatchGateEntry();
-			e.setVehicleBookingId(vehicleBookingId);
-			return e;
-		});
 
 		if (weighmentDateStr != null && !weighmentDateStr.trim().isEmpty()) {
 			entry.setWeighmentDate(LocalDate.parse(weighmentDateStr.trim()));
@@ -254,7 +315,7 @@ public class DispatchGateEntryService {
 
 		Map<String, Object> res = new HashMap<>();
 		res.put("dispatchGateEntryId", saved.getDispatchGateEntryId());
-		res.put("vehicleBookingId", saved.getVehicleBookingId());
+		res.put("vehicleBookingId", saved.getVehicleBookingHdrId());
 		res.put("weighmentDate", saved.getWeighmentDate());
 		res.put("weighmentNo", saved.getWeighmentNo());
 		res.put("emptyWeight", saved.getEmptyWeight());
@@ -262,13 +323,53 @@ public class DispatchGateEntryService {
 		res.put("netWeight", netWeight);
 		return res;
 	}
+//	public Map<String, Object> saveWeighment(Map<String, Object> req) {
+//		Long vehicleBookingId = req.get("vehicleBookingId") != null
+//				? Long.valueOf(req.get("vehicleBookingId").toString())
+//				: null;
+//		String weighmentDateStr = req.get("weighmentDate") != null ? req.get("weighmentDate").toString() : null;
+//		String weighmentNo = req.get("weighmentNo") != null ? req.get("weighmentNo").toString() : "";
+//		BigDecimal emptyWeight = req.get("emptyWeight") != null ? new BigDecimal(req.get("emptyWeight").toString())
+//				: BigDecimal.ZERO;
+//		BigDecimal fullLoadWeight = req.get("fullLoadWeight") != null
+//				? new BigDecimal(req.get("fullLoadWeight").toString())
+//				: BigDecimal.ZERO;
+//		BigDecimal netWeight = fullLoadWeight.subtract(emptyWeight);
+//
+//		DispatchGateEntry entry = dispatchGateEntryRepository.findByVehicleBookingHdrId(vehicleBookingId)
+//				.orElseGet(() -> {
+//					DispatchGateEntry e = new DispatchGateEntry();
+//					e.setVehicleBookingHdrId(vehicleBookingId);
+//					return e;
+//				});
+//
+//		if (weighmentDateStr != null && !weighmentDateStr.trim().isEmpty()) {
+//			entry.setWeighmentDate(LocalDate.parse(weighmentDateStr.trim()));
+//		}
+//		entry.setWeighmentNo(weighmentNo);
+//		entry.setEmptyWeight(emptyWeight);
+//		entry.setFullLoadWeight(fullLoadWeight);
+//
+//		DispatchGateEntry saved = dispatchGateEntryRepository.save(entry);
+//
+//		Map<String, Object> res = new HashMap<>();
+//		res.put("dispatchGateEntryId", saved.getDispatchGateEntryId());
+//		res.put("vehicleBookingId", saved.getVehicleBookingHdrId());
+//		res.put("weighmentDate", saved.getWeighmentDate());
+//		res.put("weighmentNo", saved.getWeighmentNo());
+//		res.put("emptyWeight", saved.getEmptyWeight());
+//		res.put("fullLoadWeight", saved.getFullLoadWeight());
+//		res.put("netWeight", netWeight);
+//		return res;
+//	}
 
 	public List<BookedDispatchScreenDTO> getBookedDispatchScreenList(Long vehicleBookingId) {
 		List<VehicleBookingDetails> bookingDetails = vehicleBookingDetailsRepo
 				.findByVehicleBookingHdrId(vehicleBookingId);
 
 		BigDecimal calculatedNetWeight = BigDecimal.ZERO;
-		DispatchGateEntry gateEntry = dispatchGateEntryRepository.findByVehicleBookingId(vehicleBookingId).orElse(null);
+		DispatchGateEntry gateEntry = dispatchGateEntryRepository.findByVehicleBookingHdrId(vehicleBookingId)
+				.orElse(null);
 
 		if (gateEntry != null && gateEntry.getFullLoadWeight() != null && gateEntry.getEmptyWeight() != null) {
 			calculatedNetWeight = gateEntry.getFullLoadWeight().subtract(gateEntry.getEmptyWeight());

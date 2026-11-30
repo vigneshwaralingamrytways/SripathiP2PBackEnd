@@ -160,6 +160,7 @@ public class CoDetail extends BaseEntity {
 	private BigDecimal incentiveAmount = BigDecimal.ZERO;
 
 	private String uom;
+	private String isDispatched="No";
 
 	private Long subProductId;
 

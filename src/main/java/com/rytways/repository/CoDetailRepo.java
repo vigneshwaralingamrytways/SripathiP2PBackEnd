@@ -548,4 +548,13 @@ public interface CoDetailRepo extends JpaRepository<CoDetail, Long>, JpaSpecific
 	List<Object[]> getProductWiseDispatchAndOnTime(@Param("unit") String unit, @Param("customerId") Long customerId,
 			@Param("dealerId") Long dealerId, @Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
 
+	@Query(value = "SELECT " + "d.product_quality, d.gsm, d.sizea, d.sizeb, " + "SUM(d.quantity) AS total_quantity, "
+			+ "SUM(d.std_price) AS total_std_price, " + "h.order_id, " + "h.po_number ," + "d.cc_date ,"
+			+ "c.customer_name  , h.purchase_date , d.row_id " + "FROM co_detail d "
+			+ "JOIN co_hdr h ON d.co_hdr_id = h.row_id  JOIN customer_master c ON h.customer = c.id "
+			+ "WHERE h.customer IN (:customerId) " + "AND d.status = 'Open'  AND d.is_dispatched = 'No' "
+			+ "GROUP BY d.product_quality, d.gsm, d.sizea, d.sizeb, h.order_id ,h.po_number, " + "      d.cc_date, "
+			+ "       c.customer_name , h.purchase_date , d.row_id ", nativeQuery = true)
+	List<Object[]> findByCoHdrsByCustomerForDOCustomerId(@Param("customerId") Long customerId);
+
 }

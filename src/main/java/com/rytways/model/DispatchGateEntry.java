@@ -28,41 +28,40 @@ public class DispatchGateEntry {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long dispatchGateEntryId;
 
-	private Long vehicleBookingId;
+	private Long vehicleBookingHdrId;
 
 	@OneToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "vehicleBookingId", nullable = false, insertable = false, updatable = false)
-	private VehicleBooking vehicleBooking;
-	
+	@JoinColumn(name = "vehicleBookingHdrId", nullable = false, insertable = false, updatable = false)
+	private VehicleBookingHdr vehicleBookingHdr;
+
 	private LocalDateTime inTime;
-	private LocalDateTime  outTime;
-	//outTime-InTime
+	private LocalDateTime outTime;
+	// outTime-InTime
 	@Convert(converter = DurationToSecondsConverter.class)
 	private Duration dispatchedTime;
-	
+
 	private String gateEntryStatus;
 	private String drivingLicense;
 	private String vehicleFitnessCertificate;
 	private String insurance;
-	private String  pollutionCertificate;
-	
+	private String pollutionCertificate;
+
 	private LocalDate vehicleFitnessExpiryDate;
 	private LocalDate insuranceExpiryDate;
-	private LocalDate  pollutionExpiryDate;
+	private LocalDate pollutionExpiryDate;
 	private LocalDate weighmentDate;
 	private String weighmentNo;
 	private BigDecimal emptyWeight;// (kg)
-	private BigDecimal fullLoadWeight; 
+	private BigDecimal fullLoadWeight;
 	@Transient
 	private String typeOfTime;
-	@Transient 
+	@Transient
 	private String vehicleBookingNo;
-	@Transient 
+	@Transient
 	private String vehicleNumber;
 	@Transient
 	private LocalDate gateEntryDate;
 	@Transient
 	private LocalDate gateOutDate;
-	
 
 }
