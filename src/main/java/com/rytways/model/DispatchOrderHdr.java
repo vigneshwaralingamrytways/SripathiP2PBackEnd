@@ -32,6 +32,7 @@ public class DispatchOrderHdr {
 	private LocalDate dispatchDate;
 
 	private String dispatchNo;
+	private String invoiceNo;
 	@Lob
 	private String deliveryAddress;
 	@Lob

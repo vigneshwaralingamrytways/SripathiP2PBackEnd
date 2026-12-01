@@ -12,5 +12,6 @@ public interface DoHdrRepo extends JpaRepository<DoHdr, Long> {
 	List<DoHdr> findByDispatchOrderHdrId(Long dispatchOrderHdrId);
 
 	boolean existsByDispatchOrderHdrId(Long dispatchOrderHdrId);
+//	 List<DoHdr> findByDispatchOrderHdrId(Long dispatchOrderHdrId);
     List<DoHdr> findAllByOrderByDoHdrIdDesc();
 }

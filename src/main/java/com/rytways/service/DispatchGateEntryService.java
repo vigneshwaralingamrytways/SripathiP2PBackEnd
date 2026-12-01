@@ -18,9 +18,13 @@ import com.rytways.model.DispatchGateEntry;
 import com.rytways.model.DispatchOrderDetails;
 import com.rytways.model.DispatchOrderHdr;
 import com.rytways.model.DispatchOrderLoadPosition;
+import com.rytways.model.DoHdr;
+import com.rytways.model.InvoiceHdr;
 import com.rytways.model.VehicleBooking;
 import com.rytways.model.VehicleBookingDetails;
 import com.rytways.repository.DispatchGateEntryRepository;
+import com.rytways.repository.DoHdrRepo;
+import com.rytways.repository.InvoiceHdrRepo;
 import com.rytways.repository.VehicleBookingDetailsRepo;
 import com.rytways.repository.VehicleBookingRepo;
 
@@ -33,6 +37,10 @@ public class DispatchGateEntryService {
 	private VehicleBookingRepo vehicleBookingRepo;
 	@Autowired
 	private VehicleBookingDetailsRepo vehicleBookingDetailsRepo;
+	@Autowired
+	private DoHdrRepo doHdrRepo;
+	@Autowired
+	private InvoiceHdrRepo invoiceHdrRepo;
 
 	public List<DispatchGateEntry> getAllDispatchGateEntry() {
 		return dispatchGateEntryRepository.findAll();
@@ -379,11 +387,15 @@ public class DispatchGateEntryService {
 
 		for (VehicleBookingDetails vbd : bookingDetails) {
 			DispatchOrderHdr hdr = vbd.getDispatchOrderHdr();
-			if (hdr == null)
+			if (hdr == null || "No".equalsIgnoreCase(hdr.getIsInvoiced()))
 				continue;
 
 			BigDecimal doPlannedSum = BigDecimal.ZERO;
-
+//			
+			List<DoHdr> doHdrs = doHdrRepo.findByDispatchOrderHdrId(hdr.getDispatchOrderHdrId());
+			DoHdr doHdr = doHdrs.get(0);
+			InvoiceHdr invoiceHdr = invoiceHdrRepo.findByDoHdrId(doHdr.getDoHdrId())
+					.orElseThrow(() -> new RuntimeException("no do hdr id in the Invoice" + doHdr.getDoHdrId()));
 			if (hdr.getDispatchOrderDetails() != null) {
 				for (DispatchOrderDetails det : hdr.getDispatchOrderDetails()) {
 					if (det.getDispatchOrderLoadPosition() != null) {
@@ -398,6 +410,8 @@ public class DispatchGateEntryService {
 
 			BookedDispatchScreenDTO dto = new BookedDispatchScreenDTO();
 			dto.setDispatchNo(hdr.getDispatchNo());
+			dto.setInvoiceNo(invoiceHdr.getInvoiceNo());
+			dto.setInvoiceDate(invoiceHdr.getInvoiceDate());
 			dto.setDispatchDate(hdr.getDispatchDate());
 			dto.setTotalPlannedQty(doPlannedSum);
 			dto.setNetWeight(calculatedNetWeight);

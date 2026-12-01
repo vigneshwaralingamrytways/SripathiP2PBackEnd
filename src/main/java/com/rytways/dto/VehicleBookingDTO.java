@@ -35,4 +35,5 @@ public class VehicleBookingDTO {
 
 	private String statusName;
 	private String isDispatchOrdered;
+	private String vehicleBookingStatus;
 }

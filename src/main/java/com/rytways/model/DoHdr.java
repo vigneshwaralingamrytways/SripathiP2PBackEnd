@@ -35,6 +35,7 @@ public class DoHdr extends BaseEntity {
 	private LocalDate dispatchDate;
 
 	private String dispatchNo;
+	private String invoiceNo;
 	@Lob
 	private String deliveryAddress;
 	@Lob

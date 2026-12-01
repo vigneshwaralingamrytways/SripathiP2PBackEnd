@@ -79,6 +79,8 @@ public class VehicleBookingService {
 			vehicleBookingDTO.setVehicleNumber(vehBook.getVehicleNumber());
 			vehicleBookingDTO.setVehicleType(
 					vehBook.getVehicleTypeMaster() != null ? vehBook.getVehicleTypeMaster().getVehicleType() : "");
+//			vehicleBookingStatus
+//			vehicleBookingDTO.setVehicleBookingStatus(null);
 			vehicleBookingDTOs.add(vehicleBookingDTO);
 		}
 		return vehicleBookingDTOs;

@@ -65,6 +65,7 @@ import com.rytways.model.DeliveryNoteDetail;
 import com.rytways.model.DeliveryNoteHdr;
 import com.rytways.model.DispatchOrderDetails;
 import com.rytways.model.DispatchOrderHdr;
+import com.rytways.model.DispatchOrderLoadPosition;
 import com.rytways.model.ExcessPercentRuleForInvoice;
 import com.rytways.model.ExportInvoiceDetail;
 import com.rytways.model.ExportInvoiceHdr;
@@ -2399,10 +2400,13 @@ public class InvoiceDetailService {
 
 		List<CoDetailDTO> dtos = new ArrayList<>();
 
-		Optional<DispatchOrderHdr> hdrOpt = dispatchOrderHdrId != null
-				? dispatchOrderHdrRepo.findById(dispatchOrderHdrId)
+//		Optional<DispatchOrderHdr> hdrOpt = dispatchOrderHdrId != null
+//				? dispatchOrderHdrRepo.findById(dispatchOrderHdrId)
+//				: null;
+		DispatchOrderHdr hdr = dispatchOrderHdrId != null
+				? dispatchOrderHdrRepo.findById(dispatchOrderHdrId).orElse(null)
 				: null;
-		DispatchOrderHdr hdr = hdrOpt.get();
+//		DispatchOrderHdr hdr = hdrOpt.get();
 		if (hdr != null && "Yes".equalsIgnoreCase(hdr.getIsDetailSaved())) {
 			for (DispatchOrderDetails det : hdr.getDispatchOrderDetails()) {
 				CoDetailDTO dto = new CoDetailDTO();
@@ -2422,6 +2426,13 @@ public class InvoiceDetailService {
 										.orElse("")
 								: "");
 				dto.setPoDate(det.getOrderDate());
+				dto.setDispatchOrderDetailsId(det.getDispatchOrderDetailsId());
+
+				DispatchOrderLoadPosition loadPos = det.getDispatchOrderLoadPosition();
+				BigDecimal doQty = (loadPos.getBackQty() != null ? loadPos.getBackQty() : BigDecimal.ZERO)
+						.add(loadPos.getFrontQty() != null ? loadPos.getFrontQty() : BigDecimal.ZERO)
+						.add(loadPos.getMiddleQty() != null ? loadPos.getMiddleQty() : BigDecimal.ZERO);
+				dto.setDoQty(doQty);
 				dtos.add(dto);
 			}
 			return dtos;

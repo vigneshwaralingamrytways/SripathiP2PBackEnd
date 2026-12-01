@@ -114,6 +114,7 @@ public class InvoiceHdr extends BaseEntity {
 	private String insuranceNo;
 
 	private String invoiceType;
+	private Long doHdrId;
 
 	@Lob
 	private String deliveryAddress;

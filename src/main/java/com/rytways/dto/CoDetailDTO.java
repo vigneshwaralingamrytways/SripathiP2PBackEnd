@@ -36,4 +36,8 @@ public class CoDetailDTO {
 	
 	private String customerName;
 	private Long coDetailId;
+	private Long dispatchOrderDetailsId;
+	private BigDecimal  doQty ;
+	private LocalDate poFromDate;
+	private LocalDate poToDate;
 }

@@ -137,5 +137,6 @@ public class CoDetailSpecification {
 			return builder.equal(root.join("coHdr").get("orderId"), orderId);
 		};
 	}
+	
 
 }

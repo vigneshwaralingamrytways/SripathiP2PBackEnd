@@ -10,6 +10,8 @@ import lombok.Setter;
 public class BookedDispatchScreenDTO {
     private String dispatchNo;
     private LocalDate dispatchDate;
+    private String invoiceNo;
+    private LocalDate invoiceDate;
     private BigDecimal totalPlannedQty;
     private BigDecimal netWeight;
 }

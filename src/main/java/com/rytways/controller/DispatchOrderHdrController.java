@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.rytways.dto.CoDetailDTO;
 import com.rytways.model.DispatchOrderDetails;
 import com.rytways.model.DispatchOrderHdr;
 import com.rytways.model.DispatchOrderLoadPosition;
@@ -76,6 +77,13 @@ public class DispatchOrderHdrController {
 		return ResponseEntity.ok(updated);
 	}
 
+	@PostMapping("/createLoadPositions")
+	public ResponseEntity<DispatchOrderLoadPosition> createLoadPositions(
+			@RequestBody DispatchOrderLoadPosition DispatchOrderLoadPosition) {
+		DispatchOrderLoadPosition updated = dispatchOrderHdrService.createLoadPOstions(DispatchOrderLoadPosition);
+		return ResponseEntity.ok(updated);
+	}
+
 	@PostMapping("/searchDispatchOrderHdr")
 	public ResponseEntity<List<DispatchOrderHdr>> searchDispatchOrderDetails(@RequestBody DispatchOrderHdr ord) {
 
@@ -114,5 +122,11 @@ public class DispatchOrderHdrController {
 			return ResponseEntity.notFound().build();
 		}
 		return ResponseEntity.noContent().build();
+	}
+
+	@PostMapping("/searchCoDetails")
+	public ResponseEntity<List<CoDetailDTO>> searchCoDetails(@RequestBody CoDetailDTO filterDto) {
+		List<CoDetailDTO> result = dispatchOrderHdrService.searchCoDetails(filterDto);
+		return ResponseEntity.ok(result);
 	}
 }

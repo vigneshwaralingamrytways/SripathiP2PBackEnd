@@ -34,6 +34,8 @@ public class InvoiceDetail extends BaseEntity {
 	private String poNumber;
 
 	private Long rowId; // Co Detail Id
+	private Long doHdrId;
+	private Long dodetailsId;
 	
 	private LocalDate ccDate;
 

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import javax.transaction.Transactional;
 
@@ -11,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import com.rytways.dto.CoDetailDTO;
 import com.rytways.model.CoDetail;
 import com.rytways.model.DispatchOrderDetails;
 import com.rytways.model.DispatchOrderHdr;
@@ -19,6 +21,7 @@ import com.rytways.repository.CoDetailRepo;
 import com.rytways.repository.DispatchOrderDetailsRepo;
 import com.rytways.repository.DispatchOrderHdrRepo;
 import com.rytways.repository.DispatchOrderLoadPositionRepo;
+import com.rytways.specifications.CoDetailSpecification;
 import com.rytways.specifications.DispatchOrderDetailsSpecification;
 import com.rytways.specifications.DispatchOrderHdrSpecification;
 
@@ -42,9 +45,13 @@ public class DispatchOrderHdrService {
 		return dispatchOrderHdrRepo.findByIsVehicleBookedNot("Yes");
 	}
 
-	@Transactional
+//	@Transactional
 	public List<DispatchOrderLoadPosition> getLoadPositions(Long dispatchOrderDetailsId) {
 		return dispatchOrderLoadPositionRepo.findByDispatchOrderDetailsId(dispatchOrderDetailsId);
+	}
+
+	public DispatchOrderLoadPosition createLoadPOstions(DispatchOrderLoadPosition dispatchOrderLoadPosition) {
+		return dispatchOrderLoadPositionRepo.save(dispatchOrderLoadPosition);
 	}
 
 	public List<DispatchOrderHdr> getAllByIsVehicleBooked() {
@@ -116,8 +123,18 @@ public class DispatchOrderHdrService {
 
 			disOrdDet.setDispatchOrderLoadPosition(null);
 			disOrdDet.setDispatchOrderLoadPositionId(null);
-			DispatchOrderDetails savedDetails = dispatchOrderDetailsRepo.save(disOrdDet);
+//			DispatchOrderDetails savedDetails = dispatchOrderDetailsRepo.save(disOrdDet);
+			DispatchOrderDetails targetDet = disOrdDet.getDispatchOrderDetailsId() != null
+					? dispatchOrderDetailsRepo.findById(disOrdDet.getDispatchOrderDetailsId()).orElse(disOrdDet)
+					: disOrdDet;
 
+			targetDet.setDispatchOrderHdrId(disOrdDet.getDispatchOrderHdrId());
+			if (disOrdDet.getQuantity() != null) {
+				targetDet.setQuantity(disOrdDet.getQuantity());
+			}
+			targetDet.setDispatchOrderLoadPosition(null);
+			targetDet.setDispatchOrderLoadPositionId(null);
+			DispatchOrderDetails savedDetails = dispatchOrderDetailsRepo.save(targetDet);
 			BigDecimal mid = loadPos.getMiddleQty() != null ? loadPos.getMiddleQty() : BigDecimal.ZERO;
 
 			BigDecimal back = loadPos.getBackQty() != null ? loadPos.getBackQty() : BigDecimal.ZERO;
@@ -171,11 +188,16 @@ public class DispatchOrderHdrService {
 		return dispatchOrderHdrRepo.findById(dispatchOrderId).orElse(null);
 	}
 
+	@Transactional
 	public DispatchOrderHdr createDispatchOrder(DispatchOrderHdr dispatchOrderHdr) {
-		String dispatchNo = sequenceNoForDispatchService.getNextDispatchNo(dispatchOrderHdr.getDispatchDate());
-		dispatchOrderHdr.setDispatchNo(dispatchNo);
-		dispatchOrderHdr.setDispatchStatusId(4L);
-		return dispatchOrderHdrRepo.save(dispatchOrderHdr);
+		try {
+			String dispatchNo = sequenceNoForDispatchService.getNextDispatchNo(dispatchOrderHdr.getDispatchDate());
+			dispatchOrderHdr.setDispatchNo(dispatchNo);
+			dispatchOrderHdr.setDispatchStatusId(1L);
+			return dispatchOrderHdrRepo.save(dispatchOrderHdr);
+		} catch (Exception e) {
+			throw new RuntimeException(" error:" + e.getMessage());
+		}
 	}
 
 	public DispatchOrderHdr updateDispatchOrder(DispatchOrderHdr dispatchOrderHdr) {
@@ -302,4 +324,45 @@ public class DispatchOrderHdrService {
 		dispatchOrderHdrRepo.deleteById(dispatchOrderId);
 		return true;
 	}
+
+	public List<CoDetailDTO> searchCoDetails(CoDetailDTO filterDto) {
+		Specification<CoDetail> spec = Specification
+				.where(CoDetailSpecification.PODateBetween(filterDto != null ? filterDto.getPoFromDate() : null,
+						filterDto != null ? filterDto.getPoToDate() : null))
+				.and(CoDetailSpecification.orderId(filterDto != null ? filterDto.getOrderId() : null))
+				.and(CoDetailSpecification.gsm(filterDto != null ? filterDto.getGsm() : null))
+				.and(CoDetailSpecification.productQuality(filterDto != null ? filterDto.getProductQuality() : null));
+
+		List<CoDetail> details = coDetailRepo.findAll(spec);
+
+		return details.stream().map(detail -> {
+			CoDetailDTO dto = new CoDetailDTO();
+			dto.setCoDetailId(detail.getRowId());
+			dto.setProductQuality(detail.getProductQuality());
+			dto.setGsm(detail.getGsm());
+			dto.setSizeA(detail.getSizeA());
+			dto.setSizeB(detail.getSizeB());
+			dto.setModeOfPacking(detail.getModeOfPacking());
+			dto.setQuantity(detail.getQuantity());
+			dto.setStdPrice(detail.getStdPrice());
+			dto.setOrderId(detail.getOrderNo());
+			dto.setCcDate(detail.getCcDate());
+			dto.setPoNumber(detail.getCoHdr().getPoNumber());
+			dto.setPoDate(detail.getCoHdr().getPurchaseDate());
+			dto.setCustomerName(detail.getCoHdr().getCustomers().getCustomerName());
+
+			DispatchOrderDetails dispatchOrderDetails = dispatchOrderDetailsRepo.findByCoDetailsId(detail.getRowId())
+					.orElseThrow(() -> new RuntimeException("dispatchOrderDetails not found by " + detail.getRowId()));
+			DispatchOrderLoadPosition loadPos = dispatchOrderDetails.getDispatchOrderLoadPosition();
+			BigDecimal doQty = (loadPos.getBackQty() != null ? loadPos.getBackQty() : BigDecimal.ZERO)
+					.add(loadPos.getFrontQty() != null ? loadPos.getFrontQty() : BigDecimal.ZERO)
+					.add(loadPos.getMiddleQty() != null ? loadPos.getMiddleQty() : BigDecimal.ZERO);
+			dto.setDoQty(doQty);
+			dto.setDoQty(doQty);
+			dto.setPoFromDate(filterDto != null ? filterDto.getPoFromDate() : null);
+			dto.setPoToDate(filterDto != null ? filterDto.getPoToDate() : null);
+			return dto;
+		}).collect(Collectors.toList());
+	}
+
 }
