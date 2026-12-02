@@ -31,6 +31,7 @@ public class DoDetail extends BaseEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO, generator = "native")
 	private Long doDetailId;
+	private Long rowId;//coDetail pk id
 
 	private Long dispatchOrderDetailsId; 
 	

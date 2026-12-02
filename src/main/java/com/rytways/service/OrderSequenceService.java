@@ -200,7 +200,8 @@ public class OrderSequenceService {
 //	}
 	public String getNextInvoiceNo(LocalDate date, int companyId, Long productCategoryId, String unit,
 			String isNoteBook) {
-
+		System.out.println(
+				"ProductUnitGroupMaster====" + companyId + "==unit" + unit + "productCategoryId" + productCategoryId);
 		ProductUnitGroupMaster group = productUnitGroupMasterRepo
 				.findByProductCategoryIdAndUnit(productCategoryId, unit)
 				.orElseThrow(() -> new RuntimeException("Product Category Group not found"));

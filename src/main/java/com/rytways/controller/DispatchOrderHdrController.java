@@ -32,6 +32,11 @@ public class DispatchOrderHdrController {
 		return dispatchOrderHdrService.getAll();
 	}
 
+	@DeleteMapping("/deleteDispatch/{dispatchOrderHdrId}")
+	public DispatchOrderHdr deleteDispatch(@PathVariable Long dispatchOrderHdrId) {
+		return dispatchOrderHdrService.deleteDispatch(dispatchOrderHdrId);
+	}
+
 	@GetMapping("/getAllByIsVehicleBooked")
 	public List<DispatchOrderHdr> getAllByIsVehicleBooked() {
 		return dispatchOrderHdrService.getAllByIsVehicleBooked();

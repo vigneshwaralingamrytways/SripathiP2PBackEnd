@@ -29,6 +29,7 @@ public class DispatchOrderHdr {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long dispatchOrderHdrId;
 
+	private Long rowId;//coHdr pk id
 	private LocalDate dispatchDate;
 
 	private String dispatchNo;

@@ -58,6 +58,18 @@ public class DispatchOrderHdrService {
 		return dispatchOrderHdrRepo.findAllByIsVehicleBookedDesc();
 	}
 
+	public DispatchOrderHdr deleteDispatch(Long dispatchOrderHdrId) {
+		try {
+			DispatchOrderHdr dispatchOrderHdr = dispatchOrderHdrRepo.findById(dispatchOrderHdrId).orElseThrow(
+					() -> new RuntimeException("no dispatch order hdr found with this id" + dispatchOrderHdrId));
+			dispatchOrderHdr.setDispatchStatusId(400L);
+			return dispatchOrderHdrRepo.save(dispatchOrderHdr);
+		} catch (Exception e) {
+			throw new RuntimeException("err" + e.getMessage());
+		}
+
+	}
+
 	@Transactional
 	public List<DispatchOrderDetails> saveLoadPositions(List<DispatchOrderDetails> dispatchOrderDetails) {
 		if (dispatchOrderDetails == null || dispatchOrderDetails.isEmpty()) {
@@ -79,11 +91,12 @@ public class DispatchOrderHdrService {
 			if (loadPos == null) {
 				throw new RuntimeException("Load Position details are required");
 			}
-
+			disOrdDet.setCoDetailsId(disOrdDet.getCoDetailsId());
 			disOrdDet.setDispatchOrderLoadPositionId(null);
 			if (disOrdDet.getCoDetailsId() != null) {
 				CoDetail coDet = coDetailRepo.findById(disOrdDet.getCoDetailsId())
 						.orElseThrow(() -> new RuntimeException("CoDetail not found: " + disOrdDet.getCoDetailsId()));
+//				Long coHdrId = coDet.getCoHdr() != null ? coDet.getCoHdr().getRowId() : null;
 
 				disOrdDet.setCoDetailsId(coDet.getRowId());
 				disOrdDet.setCoHdrId(coDet.getCoHdr() != null ? coDet.getCoHdr().getRowId() : null);

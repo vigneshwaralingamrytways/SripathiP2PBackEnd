@@ -31,6 +31,7 @@ public class DoHdr extends BaseEntity {
 	@GeneratedValue(strategy = GenerationType.AUTO, generator = "native")
 	private Long doHdrId;
 	private Long dispatchOrderHdrId;
+	private Long rowId;//coHdrPk id
 
 	private LocalDate dispatchDate;
 

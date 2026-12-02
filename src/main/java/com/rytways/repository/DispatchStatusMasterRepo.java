@@ -9,3 +9,4 @@ import com.rytways.model.DispatchStatusMaster;
 public interface DispatchStatusMasterRepo  extends JpaRepository<DispatchStatusMaster,Long>{
 
 }
+ 

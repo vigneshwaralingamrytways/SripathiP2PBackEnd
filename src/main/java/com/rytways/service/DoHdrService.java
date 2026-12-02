@@ -46,7 +46,7 @@ public class DoHdrService {
 			if (src == null) {
 				return Collections.emptyList();
 			}
-			src.setDispatchStatusId(6L);// sentFOrDO
+			src.setDispatchStatusId(4L);// sentFOrDO
 			if (doHdrRepo.existsByDispatchOrderHdrId(dispatchOrderHdrId)) {
 //			return doHdrRepo.findByDispatchOrderHdrId(dispatchOrderHdrId);
 				throw new RuntimeException("Already this dispathc order has been chnged to DoHdr dispatchOrderHdrId is:"
@@ -89,6 +89,7 @@ public class DoHdrService {
 				doHdr.setDispatchStatusId(src.getDispatchStatusId());
 				doHdr.setDispatchStatus(src.getDispatchStatus());
 				doHdr.setCustomerMasterId(custId);
+				doHdr.setRowId(src.getRowId());
 //			doHdr.setCustomerMaster(custDetails.get(0).getCustomerMaster());
 				doHdr.setCompanyLocation(src.getPickupLocation());
 				if (custDetails.get(0).getProduct() != null) {
@@ -100,6 +101,7 @@ public class DoHdrService {
 				int lineNo = 1;
 				for (DispatchOrderDetails d : custDetails) {
 					DoDetail det = new DoDetail();
+					det.setRowId(d.getCoDetailsId());
 					det.setDoHdrId(saved.getDoHdrId());
 					det.setDispatchOrderDetailsId(d.getDispatchOrderDetailsId());
 					det.setDispatchOrderLoadPositionId(d.getDispatchOrderLoadPositionId());

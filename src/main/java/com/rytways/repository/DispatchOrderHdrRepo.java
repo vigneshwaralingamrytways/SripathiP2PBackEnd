@@ -13,7 +13,7 @@ import com.rytways.model.DispatchOrderHdr;
 public interface DispatchOrderHdrRepo
 		extends JpaRepository<DispatchOrderHdr, Long>, JpaSpecificationExecutor<DispatchOrderHdr> {
 
-	@Query("SELECT d FROM DispatchOrderHdr d ORDER BY d.dispatchOrderHdrId DESC")
+	@Query("SELECT d FROM DispatchOrderHdr d WHERE d.dispatchStatusId NOT IN (100,200,300,400) ORDER BY d.dispatchOrderHdrId DESC")
 	List<DispatchOrderHdr> findAllOrdersDesc();
 
 	@Query("SELECT d FROM DispatchOrderHdr d  where d.dispatchStatusId != 6 AND d.isInvoiced='No' ORDER BY d.dispatchOrderHdrId DESC")
