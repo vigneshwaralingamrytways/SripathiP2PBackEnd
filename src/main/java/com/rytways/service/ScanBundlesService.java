@@ -1,0 +1,98 @@
+package com.rytways.service;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.rytways.model.DispatchOrderHdr;
+import com.rytways.model.ScanBundles;
+import com.rytways.repository.DispatchOrderHdrRepo;
+import com.rytways.repository.ScanBundlesRepository;
+
+@Service
+public class ScanBundlesService {
+
+	@Autowired
+	private ScanBundlesRepository scanBundlesRepository;
+	@Autowired
+	private DispatchOrderHdrRepo dispatchOrderHdrRepo;
+
+	public List<ScanBundles> getAllScanBundles() {
+		return scanBundlesRepository.findAll();
+	}
+
+	public Optional<ScanBundles> getScanBundleById(Long scanItemId) {
+		return scanBundlesRepository.findById(scanItemId);
+	}
+
+	public List<ScanBundles> findBydispatchOrderDetailsId(Long dispatchOrderDetailsId) {
+		List<ScanBundles> ret = scanBundlesRepository.findByDispatchOrderDetailsId(dispatchOrderDetailsId);
+		if (ret == null || ret.isEmpty()) {
+			return Collections.emptyList();
+		}
+		return ret;
+	}
+
+	@Transactional
+	public ScanBundles createScanBundle(ScanBundles scanBundle) {
+		try {
+			scanBundle.setScanItemId(null);
+			Optional<ScanBundles> bundle = scanBundlesRepository.findByBundleNo(scanBundle.getBundleNo());
+			if (bundle.isPresent()) {
+				Optional<DispatchOrderHdr> dispatch = dispatchOrderHdrRepo
+						.findById(bundle.get().getDispatchOrderHdrId());
+				throw new RuntimeException(
+						"This bundle is Already Scanned in Dispatch No" + dispatch.get().getDispatchNo());
+			}
+			return scanBundlesRepository.save(scanBundle);
+		} catch (Exception e) {
+			e.printStackTrace();
+			Throwable root = e;
+			while (root.getCause() != null) {
+				root = root.getCause();
+			}
+
+			throw new RuntimeException("Error in scan:" + root.getMessage(), e);
+		}
+	}
+
+	@Transactional
+	public List<ScanBundles> createScanBundlesBulk(List<ScanBundles> scanBundles) {
+		for (ScanBundles bundle : scanBundles) {
+			bundle.setScanItemId(null);
+		}
+		return scanBundlesRepository.saveAll(scanBundles);
+	}
+
+	@Transactional
+	public ScanBundles updateScanBundle(Long scanItemId, ScanBundles updatedBundle) {
+		ScanBundles existing = scanBundlesRepository.findById(scanItemId)
+				.orElseThrow(() -> new RuntimeException("ScanBundle not found with id: " + scanItemId));
+
+		existing.setBundleNo(updatedBundle.getBundleNo());
+		existing.setVehicleBookingDetailsId(updatedBundle.getVehicleBookingDetailsId());
+		existing.setDispatchNo(updatedBundle.getDispatchNo());
+		existing.setPlannedQty(updatedBundle.getPlannedQty());
+		existing.setInvoiceNo(updatedBundle.getInvoiceNo());
+		existing.setCoHdrId(updatedBundle.getCoHdrId());
+		existing.setCoDetailsId(updatedBundle.getCoDetailsId());
+		existing.setDispatchOrderHdrId(updatedBundle.getDispatchOrderHdrId());
+		existing.setDispatchOrderDetailsId(updatedBundle.getDispatchOrderDetailsId());
+		existing.setNoOfBundle(updatedBundle.getNoOfBundle());
+		existing.setReamInLastBundle(updatedBundle.getReamInLastBundle());
+
+		return scanBundlesRepository.save(existing);
+	}
+
+	@Transactional
+	public void deleteScanBundle(Long scanItemId) {
+		if (!scanBundlesRepository.existsById(scanItemId)) {
+			throw new RuntimeException("ScanBundle not found with id: " + scanItemId);
+		}
+		scanBundlesRepository.deleteById(scanItemId);
+	}
+}

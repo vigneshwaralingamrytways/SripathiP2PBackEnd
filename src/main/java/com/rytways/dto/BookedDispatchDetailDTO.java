@@ -9,6 +9,8 @@ import lombok.Setter;
 @Setter
 public class BookedDispatchDetailDTO {
 	private String dispatchNo;
+	private Long dispatchOrderHdrId;
+	private Long dispatchOrderDetailsId;
 	private LocalDate dispatchDate;
 	private String customer;
 	private String poNumber;

@@ -274,6 +274,8 @@ public class VehicleBookingService {
 
 				for (DispatchOrderDetails det : doHdr.getDispatchOrderDetails()) {
 					BookedDispatchDetailDTO dto = new BookedDispatchDetailDTO();
+					dto.setDispatchOrderDetailsId(det.getDispatchOrderDetailsId());
+					dto.setDispatchOrderHdrId(doHdr.getDispatchOrderHdrId());
 					dto.setDispatchNo(doHdr.getDispatchNo() != null ? doHdr.getDispatchNo() : "");
 					dto.setDispatchDate(doHdr.getDispatchDate() != null ? doHdr.getDispatchDate() : null);
 					dto.setCustomer(custName);
