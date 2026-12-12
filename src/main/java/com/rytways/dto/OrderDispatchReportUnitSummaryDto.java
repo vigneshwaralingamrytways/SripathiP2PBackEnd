@@ -12,7 +12,7 @@ public class OrderDispatchReportUnitSummaryDto {
 
 	private String unit;
 
-	private BigDecimal dispatchPlanQty = BigDecimal.ZERO;
+	private BigDecimal dispatchdoQty = BigDecimal.ZERO;
 	private BigDecimal dispatchedQty = BigDecimal.ZERO;
 	private BigDecimal onTimeDispatchQty = BigDecimal.ZERO;
 	private BigDecimal lateDeliveryQty = BigDecimal.ZERO;

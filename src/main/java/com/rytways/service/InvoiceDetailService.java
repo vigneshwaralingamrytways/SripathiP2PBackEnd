@@ -2427,7 +2427,7 @@ public class InvoiceDetailService {
 								: "");
 				dto.setPoDate(det.getOrderDate());
 				dto.setDispatchOrderDetailsId(det.getDispatchOrderDetailsId());
-
+				dto.setBalanceQty(det.getBalanceQty());
 				DispatchOrderLoadPosition loadPos = det.getDispatchOrderLoadPosition();
 				BigDecimal doQty = (loadPos.getBackQty() != null ? loadPos.getBackQty() : BigDecimal.ZERO)
 						.add(loadPos.getFrontQty() != null ? loadPos.getFrontQty() : BigDecimal.ZERO)
@@ -2456,12 +2456,14 @@ public class InvoiceDetailService {
 			String customerName = arr[9] != null ? arr[9].toString() : "";
 			LocalDate poDate = arr[10] != null ? ((java.sql.Date) arr[10]).toLocalDate() : null;
 			Long coDetailId = arr[11] != null ? Long.parseLong(arr[11].toString()) : null;
+			BigDecimal balanceQty = arr[12] != null ? new BigDecimal(arr[12].toString()) : BigDecimal.ZERO;
 			CoDetailDTO dto = new CoDetailDTO();
 			dto.setProductQuality(quality);
 			dto.setGsm(gsm);
 			dto.setSizeA(sizeA);
 			dto.setSizeB(sizeB);
 			dto.setQuantity(qty);
+			dto.setBalanceQty(balanceQty);
 			dto.setStdPrice(stdPrice);
 			dto.setOrderId(orderId);
 			dto.setPoNumber(poNo);

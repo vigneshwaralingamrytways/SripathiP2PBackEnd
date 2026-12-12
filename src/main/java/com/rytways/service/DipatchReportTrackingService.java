@@ -1027,7 +1027,7 @@ public class DipatchReportTrackingService {
 						return s;
 					});
 
-					summary.setDispatchPlanQty(summary.getDispatchPlanQty().add(dispatchReport.getQuantity()));
+					summary.setDispatchdoQty(summary.getDispatchdoQty().add(dispatchReport.getQuantity()));
 					summary.setDispatchedQty(summary.getDispatchedQty().add(dispatchReport.getDispatchedQty()));
 					List<InvoiceDetail> invoices = invoiceDetailsRepo.findByRowId(dispatchReport.getCoDetailId());
 
@@ -1093,7 +1093,7 @@ public class DipatchReportTrackingService {
 					int col = 0;
 
 					setCellValue(row, col++, summary.getUnit());
-					setCellValueForNumber(row, col++, summary.getDispatchPlanQty().doubleValue());
+					setCellValueForNumber(row, col++, summary.getDispatchdoQty().doubleValue());
 					setCellValueForNumber(row, col++, onTimeQty.doubleValue());
 					setCellValueForNumber(row, col++, lateQty.doubleValue());
 					setCellValueForNumber(row, col++, earlyQty.doubleValue());
@@ -1174,7 +1174,7 @@ public class DipatchReportTrackingService {
 //
 //			String unit = (String) row[0];
 //
-//			response.add(UnitWiseDispatchDTO.builder().unit(unit).dispatchPlanQty((BigDecimal) row[1])
+//			response.add(UnitWiseDispatchDTO.builder().unit(unit).dispatchdoQty((BigDecimal) row[1])
 //					.earlyQty((BigDecimal) row[2]).onTimeQty((BigDecimal) row[3]).lateQty((BigDecimal) row[4])
 //					.totalDispatchedQty((BigDecimal) row[5]).pendingQty(pendingMap.getOrDefault(unit, BigDecimal.ZERO))
 //					.backLogQty(backlogMap.getOrDefault(unit, BigDecimal.ZERO)).build());
@@ -1205,7 +1205,7 @@ public class DipatchReportTrackingService {
 //			dtoMap.put(key,
 //					CustomerDispatchDTO.builder().customerId(row[0] == null ? null : ((Number) row[0]).longValue())
 //							.dealerId(row[1] == null ? null : ((Number) row[1]).longValue()).dealerName((String) row[2])
-//							.customerName((String) row[3]).dispatchPlanQty((BigDecimal) row[4])
+//							.customerName((String) row[3]).dispatchdoQty((BigDecimal) row[4])
 //							.earlyQty((BigDecimal) row[5]).onTimeQty((BigDecimal) row[6]).lateQty((BigDecimal) row[7])
 //							.totalDispatchedQty((BigDecimal) row[8]).pendingQty(BigDecimal.ZERO)
 //							.backLogQty(BigDecimal.ZERO));
@@ -1228,7 +1228,7 @@ public class DipatchReportTrackingService {
 //						CustomerDispatchDTO.builder().customerId(row[0] == null ? null : ((Number) row[0]).longValue())
 //								.dealerId(row[1] == null ? null : ((Number) row[1]).longValue())
 //								.dealerName((String) row[3]).customerName((String) row[4])
-//								.dispatchPlanQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO).onTimeQty(BigDecimal.ZERO)
+//								.dispatchdoQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO).onTimeQty(BigDecimal.ZERO)
 //								.lateQty(BigDecimal.ZERO).totalDispatchedQty(BigDecimal.ZERO)
 //								.pendingQty((BigDecimal) row[2]).backLogQty(BigDecimal.ZERO));
 //			}
@@ -1251,7 +1251,7 @@ public class DipatchReportTrackingService {
 //						CustomerDispatchDTO.builder().customerId(row[0] == null ? null : ((Number) row[0]).longValue())
 //								.dealerId(row[1] == null ? null : ((Number) row[1]).longValue())
 //								.dealerName((String) row[3]).customerName((String) row[4])
-//								.dispatchPlanQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO).onTimeQty(BigDecimal.ZERO)
+//								.dispatchdoQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO).onTimeQty(BigDecimal.ZERO)
 //								.lateQty(BigDecimal.ZERO).totalDispatchedQty(BigDecimal.ZERO)
 //								.pendingQty(BigDecimal.ZERO).backLogQty((BigDecimal) row[2]));
 //			}
@@ -1283,7 +1283,7 @@ public class DipatchReportTrackingService {
 //			Long productId = ((Number) row[0]).longValue();
 //
 //			dtoMap.put(productId, ProductDispatchDTO.builder().productId(productId).productName((String) row[1])
-//					.dispatchPlanQty((BigDecimal) row[2]).earlyQty((BigDecimal) row[3]).onTimeQty((BigDecimal) row[4])
+//					.dispatchdoQty((BigDecimal) row[2]).earlyQty((BigDecimal) row[3]).onTimeQty((BigDecimal) row[4])
 //					.lateQty((BigDecimal) row[5]).totalDispatchedQty((BigDecimal) row[6]).pendingQty(BigDecimal.ZERO)
 //					.backLogQty(BigDecimal.ZERO));
 //		}
@@ -1304,7 +1304,7 @@ public class DipatchReportTrackingService {
 //
 //				dtoMap.put(productId,
 //						ProductDispatchDTO.builder().productId(productId).productName((String) row[2])
-//								.dispatchPlanQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO).onTimeQty(BigDecimal.ZERO)
+//								.dispatchdoQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO).onTimeQty(BigDecimal.ZERO)
 //								.lateQty(BigDecimal.ZERO).totalDispatchedQty(BigDecimal.ZERO).pendingQty(pendingQty)
 //								.backLogQty(BigDecimal.ZERO));
 //			}
@@ -1326,7 +1326,7 @@ public class DipatchReportTrackingService {
 //
 //				dtoMap.put(productId,
 //						ProductDispatchDTO.builder().productId(productId).productName((String) row[2])
-//								.dispatchPlanQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO).onTimeQty(BigDecimal.ZERO)
+//								.dispatchdoQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO).onTimeQty(BigDecimal.ZERO)
 //								.lateQty(BigDecimal.ZERO).totalDispatchedQty(BigDecimal.ZERO)
 //								.pendingQty(BigDecimal.ZERO).backLogQty(backlogQty));
 //			}
@@ -1389,7 +1389,7 @@ public class DipatchReportTrackingService {
 
 			String unit = (String) row[0];
 
-			response.add(UnitWiseDispatchDTO.builder().unit(unit).dispatchPlanQty((BigDecimal) row[1])
+			response.add(UnitWiseDispatchDTO.builder().unit(unit).dispatchdoQty((BigDecimal) row[1])
 					.earlyQty(earlyMap.getOrDefault(unit, BigDecimal.ZERO))
 					.advanceEarlyQty(advanceEarlyMap.getOrDefault(unit, BigDecimal.ZERO)).onTimeQty((BigDecimal) row[2])
 					.lateQty(lateMap.getOrDefault(unit, BigDecimal.ZERO))
@@ -1442,7 +1442,7 @@ public class DipatchReportTrackingService {
 			dtoMap.put(key,
 					CustomerDispatchDTO.builder().customerId(row[0] == null ? null : ((Number) row[0]).longValue())
 							.dealerId(row[1] == null ? null : ((Number) row[1]).longValue()).dealerName((String) row[2])
-							.customerName((String) row[3]).dispatchPlanQty((BigDecimal) row[4])
+							.customerName((String) row[3]).dispatchdoQty((BigDecimal) row[4])
 							.advanceEarlyQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO).onTimeQty((BigDecimal) row[5])
 							.lateQty(BigDecimal.ZERO).totalDispatchedQty(BigDecimal.ZERO).pendingQty(BigDecimal.ZERO)
 							.backLogQty(BigDecimal.ZERO));
@@ -1467,7 +1467,7 @@ public class DipatchReportTrackingService {
 				dtoMap.put(key, CustomerDispatchDTO.builder()
 						.customerId(row[0] == null ? null : ((Number) row[0]).longValue())
 						.dealerId(row[1] == null ? null : ((Number) row[1]).longValue()).customerName(customerName)
-						.dealerName(dealerName).dispatchPlanQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO)
+						.dealerName(dealerName).dispatchdoQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO)
 						.earlyQty(row[2] == null ? BigDecimal.ZERO : convertDoubleToBigDecimal((BigDecimal) row[2]))
 						.onTimeQty(BigDecimal.ZERO).lateQty(BigDecimal.ZERO).totalDispatchedQty(BigDecimal.ZERO)
 						.pendingQty(BigDecimal.ZERO).backLogQty(BigDecimal.ZERO));
@@ -1494,7 +1494,7 @@ public class DipatchReportTrackingService {
 				dtoMap.put(key, CustomerDispatchDTO.builder()
 						.customerId(row[0] == null ? null : ((Number) row[0]).longValue())
 						.dealerId(row[1] == null ? null : ((Number) row[1]).longValue()).customerName(customerName)
-						.dealerName(dealerName).dispatchPlanQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO)
+						.dealerName(dealerName).dispatchdoQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO)
 						.advanceEarlyQty(
 								row[2] == null ? BigDecimal.ZERO : convertDoubleToBigDecimal((BigDecimal) row[2]))
 						.onTimeQty(BigDecimal.ZERO).lateQty(BigDecimal.ZERO).totalDispatchedQty(BigDecimal.ZERO)
@@ -1520,7 +1520,7 @@ public class DipatchReportTrackingService {
 				dtoMap.put(key, CustomerDispatchDTO.builder()
 						.customerId(row[0] == null ? null : ((Number) row[0]).longValue())
 						.dealerId(row[1] == null ? null : ((Number) row[1]).longValue()).customerName(customerName)
-						.dealerName(dealerName).dispatchPlanQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO)
+						.dealerName(dealerName).dispatchdoQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO)
 						.earlyQty(BigDecimal.ZERO).onTimeQty(BigDecimal.ZERO)
 						.lateQty(row[2] == null ? BigDecimal.ZERO : convertDoubleToBigDecimal((BigDecimal) row[2]))
 						.totalDispatchedQty(BigDecimal.ZERO).pendingQty(BigDecimal.ZERO).backLogQty(BigDecimal.ZERO));
@@ -1546,7 +1546,7 @@ public class DipatchReportTrackingService {
 				dtoMap.put(key, CustomerDispatchDTO.builder()
 						.customerId(row[0] == null ? null : ((Number) row[0]).longValue())
 						.dealerId(row[1] == null ? null : ((Number) row[1]).longValue()).customerName(customerName)
-						.dealerName(dealerName).dispatchPlanQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO)
+						.dealerName(dealerName).dispatchdoQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO)
 						.earlyQty(BigDecimal.ZERO).onTimeQty(BigDecimal.ZERO).lateQty(BigDecimal.ZERO)
 						.totalDispatchedQty(
 								row[2] == null ? BigDecimal.ZERO : convertDoubleToBigDecimal((BigDecimal) row[2]))
@@ -1571,7 +1571,7 @@ public class DipatchReportTrackingService {
 						CustomerDispatchDTO.builder().customerId(row[0] == null ? null : ((Number) row[0]).longValue())
 								.dealerId(row[1] == null ? null : ((Number) row[1]).longValue())
 								.dealerName((String) row[3]).customerName((String) row[4])
-								.dispatchPlanQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO)
+								.dispatchdoQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO)
 								.earlyQty(BigDecimal.ZERO).onTimeQty(BigDecimal.ZERO).lateQty(BigDecimal.ZERO)
 								.totalDispatchedQty(BigDecimal.ZERO).pendingQty((BigDecimal) row[2])
 								.backLogQty(BigDecimal.ZERO));
@@ -1595,7 +1595,7 @@ public class DipatchReportTrackingService {
 						CustomerDispatchDTO.builder().customerId(row[0] == null ? null : ((Number) row[0]).longValue())
 								.dealerId(row[1] == null ? null : ((Number) row[1]).longValue())
 								.dealerName((String) row[3]).customerName((String) row[4])
-								.dispatchPlanQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO)
+								.dispatchdoQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO)
 								.earlyQty(BigDecimal.ZERO).onTimeQty(BigDecimal.ZERO).lateQty(BigDecimal.ZERO)
 								.totalDispatchedQty(BigDecimal.ZERO).pendingQty(BigDecimal.ZERO)
 								.backLogQty((BigDecimal) row[2]));
@@ -1642,7 +1642,7 @@ public class DipatchReportTrackingService {
 			Long productId = ((Number) row[0]).longValue();
 
 			dtoMap.put(productId, ProductDispatchDTO.builder().productId(productId).productName((String) row[1])
-					.dispatchPlanQty((BigDecimal) row[2]).advanceEarlyQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO)
+					.dispatchdoQty((BigDecimal) row[2]).advanceEarlyQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO)
 					.onTimeQty((BigDecimal) row[3]).lateQty(BigDecimal.ZERO).totalDispatchedQty(BigDecimal.ZERO)
 					.pendingQty(BigDecimal.ZERO).backLogQty(BigDecimal.ZERO));
 		}
@@ -1663,7 +1663,7 @@ public class DipatchReportTrackingService {
 
 				dtoMap.put(productId,
 						ProductDispatchDTO.builder().productId(productId).productName((String) row[1])
-								.dispatchPlanQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO).earlyQty(earlyQty)
+								.dispatchdoQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO).earlyQty(earlyQty)
 								.onTimeQty(BigDecimal.ZERO).lateQty(BigDecimal.ZERO).totalDispatchedQty(BigDecimal.ZERO)
 								.pendingQty(BigDecimal.ZERO).backLogQty(BigDecimal.ZERO));
 			}
@@ -1685,7 +1685,7 @@ public class DipatchReportTrackingService {
 
 				dtoMap.put(productId,
 						ProductDispatchDTO.builder().productId(productId).productName((String) row[1])
-								.dispatchPlanQty(BigDecimal.ZERO).advanceEarlyQty(earlyQty).earlyQty(BigDecimal.ZERO)
+								.dispatchdoQty(BigDecimal.ZERO).advanceEarlyQty(earlyQty).earlyQty(BigDecimal.ZERO)
 								.onTimeQty(BigDecimal.ZERO).lateQty(BigDecimal.ZERO).totalDispatchedQty(BigDecimal.ZERO)
 								.pendingQty(BigDecimal.ZERO).backLogQty(BigDecimal.ZERO));
 			}
@@ -1706,7 +1706,7 @@ public class DipatchReportTrackingService {
 			} else {
 
 				dtoMap.put(productId, ProductDispatchDTO.builder().productId(productId).productName((String) row[1])
-						.dispatchPlanQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO)
+						.dispatchdoQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO)
 						.onTimeQty(BigDecimal.ZERO).lateQty(lateQty).totalDispatchedQty(BigDecimal.ZERO)
 						.pendingQty(BigDecimal.ZERO).backLogQty(BigDecimal.ZERO));
 			}
@@ -1728,7 +1728,7 @@ public class DipatchReportTrackingService {
 			} else {
 
 				dtoMap.put(productId, ProductDispatchDTO.builder().productId(productId).productName((String) row[1])
-						.dispatchPlanQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO)
+						.dispatchdoQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO)
 						.onTimeQty(BigDecimal.ZERO).lateQty(BigDecimal.ZERO).totalDispatchedQty(totalDispatchedQty)
 						.pendingQty(BigDecimal.ZERO).backLogQty(BigDecimal.ZERO));
 			}
@@ -1749,7 +1749,7 @@ public class DipatchReportTrackingService {
 			} else {
 
 				dtoMap.put(productId, ProductDispatchDTO.builder().productId(productId).productName((String) row[2])
-						.dispatchPlanQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO)
+						.dispatchdoQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO)
 						.onTimeQty(BigDecimal.ZERO).lateQty(BigDecimal.ZERO).totalDispatchedQty(BigDecimal.ZERO)
 						.pendingQty(pendingQty).backLogQty(BigDecimal.ZERO));
 			}
@@ -1770,7 +1770,7 @@ public class DipatchReportTrackingService {
 			} else {
 
 				dtoMap.put(productId, ProductDispatchDTO.builder().productId(productId).productName((String) row[2])
-						.dispatchPlanQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO)
+						.dispatchdoQty(BigDecimal.ZERO).advanceEarlyQty(BigDecimal.ZERO).earlyQty(BigDecimal.ZERO)
 						.onTimeQty(BigDecimal.ZERO).lateQty(BigDecimal.ZERO).totalDispatchedQty(BigDecimal.ZERO)
 						.pendingQty(BigDecimal.ZERO).backLogQty(backlogQty));
 			}

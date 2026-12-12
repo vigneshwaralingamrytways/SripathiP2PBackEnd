@@ -99,7 +99,7 @@ public class DamagedGoodsService {
 						for(ProductMaterialMap prodMatMap :prodMatMaps.get()){
 							MaterialsRequest materialRequest = new MaterialsRequest();
 							materialRequest.setMaterialId(prodMatMap.getMaterialId());
-							materialRequest.setMaterialQty(prodMatMap.getReqQuantity()*plan.getPlanQty());
+							materialRequest.setMaterialQty(prodMatMap.getReqQuantity()*plan.getdoQty());
 							materialRequest.setMaterialRequestStatus(MaterialRequestStatus.Yet_To_Request);
 							materialRequest.setMaterials(prodMatMap.getMaterial());
 							materialRequest.setPlanDate(plan.getPlanDate());
@@ -112,14 +112,14 @@ public class DamagedGoodsService {
 						if(matIds.contains(prodMatMap.getMaterialId())){
 							matReqs.forEach(matReq->{
 								if(matReq.getMaterialId()==prodMatMap.getMaterialId()){
-									matReq.setMaterialQty(matReq.getMaterialQty()+prodMatMap.getReqQuantity()*plan.getPlanQty());
+									matReq.setMaterialQty(matReq.getMaterialQty()+prodMatMap.getReqQuantity()*plan.getdoQty());
 								}
 							});
 							
 						}else{
 							MaterialsRequest materialRequest = new MaterialsRequest();
 							materialRequest.setMaterialId(prodMatMap.getMaterialId());
-							materialRequest.setMaterialQty(prodMatMap.getReqQuantity()*plan.getPlanQty());
+							materialRequest.setMaterialQty(prodMatMap.getReqQuantity()*plan.getdoQty());
 							materialRequest.setMaterialRequestStatus(MaterialRequestStatus.Yet_To_Request);
 							materialRequest.setMaterials(prodMatMap.getMaterial());
 							materialRequest.setPlanDate(plan.getPlanDate());

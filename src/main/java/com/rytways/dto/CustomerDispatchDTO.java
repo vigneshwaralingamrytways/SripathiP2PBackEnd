@@ -21,7 +21,7 @@ public class CustomerDispatchDTO {
 
     private String dealerName;
 
-    private BigDecimal dispatchPlanQty;
+    private BigDecimal dispatchdoQty;
 
     private BigDecimal earlyQty;
     

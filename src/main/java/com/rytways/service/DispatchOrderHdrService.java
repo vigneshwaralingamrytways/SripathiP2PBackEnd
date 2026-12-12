@@ -50,11 +50,46 @@ public class DispatchOrderHdrService {
 		return dispatchOrderLoadPositionRepo.findByDispatchOrderDetailsId(dispatchOrderDetailsId);
 	}
 
-	public DispatchOrderLoadPosition createLoadPOstions(DispatchOrderLoadPosition dispatchOrderLoadPosition) {
-		return dispatchOrderLoadPositionRepo.save(dispatchOrderLoadPosition);
+	public DispatchOrderLoadPosition updateLoadPositions(DispatchOrderLoadPosition dispatchOrderLoadPosition) {
+		try {
+			if (dispatchOrderLoadPosition == null || dispatchOrderLoadPosition.getDispatchOrderDetailsId() == null) {
+				throw new RuntimeException("dispatchOrderDetailsId is required");
+			}
+
+			DispatchOrderDetails detail = dispatchOrderDetailsRepo
+					.findById(dispatchOrderLoadPosition.getDispatchOrderDetailsId())
+					.orElseThrow(() -> new RuntimeException("DispatchOrderDetails not found with id: "
+							+ dispatchOrderLoadPosition.getDispatchOrderDetailsId()));
+
+			BigDecimal back = dispatchOrderLoadPosition.getBackQty() != null ? dispatchOrderLoadPosition.getBackQty()
+					: BigDecimal.ZERO;
+			BigDecimal middle = dispatchOrderLoadPosition.getMiddleQty() != null
+					? dispatchOrderLoadPosition.getMiddleQty()
+					: BigDecimal.ZERO;
+			BigDecimal front = dispatchOrderLoadPosition.getFrontQty() != null ? dispatchOrderLoadPosition.getFrontQty()
+					: BigDecimal.ZERO;
+
+			if (back.compareTo(BigDecimal.ZERO) < 0 || middle.compareTo(BigDecimal.ZERO) < 0
+					|| front.compareTo(BigDecimal.ZERO) < 0) {
+				throw new RuntimeException("Load quantities cannot be negative");
+			}
+
+			BigDecimal totalLoadQty = back.add(middle).add(front);
+			BigDecimal balanceQty = detail.getBalanceQty() != null ? detail.getBalanceQty()
+					: (detail.getQuantity() != null ? detail.getQuantity() : BigDecimal.ZERO);
+
+			if (totalLoadQty.compareTo(balanceQty) > 0) {
+				throw new RuntimeException("Do quantity cannot exceed balance quantity. Do Qty,Bal Qty" + totalLoadQty
+						+ " , " + balanceQty);
+			}
+
+			return dispatchOrderLoadPositionRepo.save(dispatchOrderLoadPosition);
+		} catch (Exception e) {
+			throw new RuntimeException("error" + e.getMessage());
+		}
 	}
 
-	public List<DispatchOrderHdr> getAllByIsVehicleBooked() {
+	public List<DispatchOrderHdr> getNonBookedDo() {
 		return dispatchOrderHdrRepo.findAllByIsVehicleBookedDesc();
 	}
 
@@ -93,11 +128,14 @@ public class DispatchOrderHdrService {
 			}
 			disOrdDet.setCoDetailsId(disOrdDet.getCoDetailsId());
 			disOrdDet.setDispatchOrderLoadPositionId(null);
+
 			if (disOrdDet.getCoDetailsId() != null) {
 				CoDetail coDet = coDetailRepo.findById(disOrdDet.getCoDetailsId())
 						.orElseThrow(() -> new RuntimeException("CoDetail not found: " + disOrdDet.getCoDetailsId()));
 //				Long coHdrId = coDet.getCoHdr() != null ? coDet.getCoHdr().getRowId() : null;
-
+				coDet.setIsDispatched("Yes");
+				coDetailRepo.save(coDet);
+				BigDecimal balanceQty = coDet.getBalanceQty() != null ? coDet.getBalanceQty() : BigDecimal.ZERO;
 				disOrdDet.setCoDetailsId(coDet.getRowId());
 				disOrdDet.setCoHdrId(coDet.getCoHdr() != null ? coDet.getCoHdr().getRowId() : null);
 				disOrdDet.setCustomerId(coDet.getCoHdr() != null ? coDet.getCoHdr().getCustomer() : null);
@@ -132,56 +170,55 @@ public class DispatchOrderHdrService {
 				disOrdDet.setBalanceQty(coDet.getQuantity() != null && coDet.getInvoicedQty() != null
 						? coDet.getQuantity().subtract(coDet.getInvoicedQty())
 						: coDet.getQuantity());
-			}
 
-			disOrdDet.setDispatchOrderLoadPosition(null);
-			disOrdDet.setDispatchOrderLoadPositionId(null);
+				disOrdDet.setDispatchOrderLoadPosition(null);
+				disOrdDet.setDispatchOrderLoadPositionId(null);
 //			DispatchOrderDetails savedDetails = dispatchOrderDetailsRepo.save(disOrdDet);
-			DispatchOrderDetails targetDet = disOrdDet.getDispatchOrderDetailsId() != null
-					? dispatchOrderDetailsRepo.findById(disOrdDet.getDispatchOrderDetailsId()).orElse(disOrdDet)
-					: disOrdDet;
+				DispatchOrderDetails targetDet = disOrdDet.getDispatchOrderDetailsId() != null
+						? dispatchOrderDetailsRepo.findById(disOrdDet.getDispatchOrderDetailsId()).orElse(disOrdDet)
+						: disOrdDet;
 
-			targetDet.setDispatchOrderHdrId(disOrdDet.getDispatchOrderHdrId());
-			if (disOrdDet.getQuantity() != null) {
-				targetDet.setQuantity(disOrdDet.getQuantity());
+				targetDet.setDispatchOrderHdrId(disOrdDet.getDispatchOrderHdrId());
+				if (disOrdDet.getQuantity() != null) {
+					targetDet.setQuantity(disOrdDet.getQuantity());
+				}
+				targetDet.setDispatchOrderLoadPosition(null);
+				targetDet.setDispatchOrderLoadPositionId(null);
+				DispatchOrderDetails savedDetails = dispatchOrderDetailsRepo.save(targetDet);
+				BigDecimal mid = loadPos.getMiddleQty() != null ? loadPos.getMiddleQty() : BigDecimal.ZERO;
+
+				BigDecimal back = loadPos.getBackQty() != null ? loadPos.getBackQty() : BigDecimal.ZERO;
+
+				BigDecimal front = loadPos.getFrontQty() != null ? loadPos.getFrontQty() : BigDecimal.ZERO;
+
+//				BigDecimal doQty = loadPos.getDoQty();
+
+				BigDecimal orderQty = savedDetails.getQuantity() != null ? savedDetails.getQuantity() : BigDecimal.ZERO;
+				BigDecimal totalQty = mid.add(front).add(back);
+				if (totalQty.compareTo(BigDecimal.ZERO) <= 0) {
+					throw new RuntimeException("Do Qty is should not be Negative or Zero:" + totalQty);
+				}
+				if (totalQty.compareTo(balanceQty) > 0) {
+					throw new RuntimeException("Do Qty should not be greater than Balance Qty ,bal qty" + balanceQty
+							+ "total qty" + totalQty);
+				}
+
+				loadPos.setDispatchOrderDetailsId(savedDetails.getDispatchOrderDetailsId());
+				loadPos.setDispatchOrderHdrId(savedDetails.getDispatchOrderHdrId());
+				loadPos.setOrderQty(orderQty);
+//				loadPos.setTotalWt(totalQty);
+				loadPos.setDoQty(totalQty);
+//			loadPos.setBalanceQty(orderQty.subtract(totalQty));
+
+				DispatchOrderLoadPosition savedLoadPos = dispatchOrderLoadPositionRepo.save(loadPos);
+
+				savedDetails.setDispatchOrderLoadPositionId(savedLoadPos.getDispatchOrderLoadPositionId());
+				savedDetails.setDispatchOrderLoadPosition(savedLoadPos);
+				DispatchOrderDetails updatedDetails = dispatchOrderDetailsRepo.save(savedDetails);
+
+				savedDetailsList.add(updatedDetails);
 			}
-			targetDet.setDispatchOrderLoadPosition(null);
-			targetDet.setDispatchOrderLoadPositionId(null);
-			DispatchOrderDetails savedDetails = dispatchOrderDetailsRepo.save(targetDet);
-			BigDecimal mid = loadPos.getMiddleQty() != null ? loadPos.getMiddleQty() : BigDecimal.ZERO;
-
-			BigDecimal back = loadPos.getBackQty() != null ? loadPos.getBackQty() : BigDecimal.ZERO;
-
-			BigDecimal front = loadPos.getFrontQty() != null ? loadPos.getFrontQty() : BigDecimal.ZERO;
-
-			BigDecimal planQty = loadPos.getPlanQty();
-
-			if (planQty == null) {
-				throw new RuntimeException("Planned Qty is required");
-			}
-
-			BigDecimal orderQty = savedDetails.getQuantity() != null ? savedDetails.getQuantity() : BigDecimal.ZERO;
-			BigDecimal totalQty = mid.add(front).add(back);
-
-			if (totalQty.compareTo(planQty) > 0) {
-				throw new RuntimeException("Total Qty should not be greater than Planned Qty");
-			}
-
-			loadPos.setDispatchOrderDetailsId(savedDetails.getDispatchOrderDetailsId());
-			loadPos.setDispatchOrderHdrId(savedDetails.getDispatchOrderHdrId());
-			loadPos.setOrderQty(orderQty);
-			loadPos.setTotalWt(totalQty);
-			loadPos.setBalanceQty(orderQty.subtract(totalQty));
-
-			DispatchOrderLoadPosition savedLoadPos = dispatchOrderLoadPositionRepo.save(loadPos);
-
-			savedDetails.setDispatchOrderLoadPositionId(savedLoadPos.getDispatchOrderLoadPositionId());
-			savedDetails.setDispatchOrderLoadPosition(savedLoadPos);
-			DispatchOrderDetails updatedDetails = dispatchOrderDetailsRepo.save(savedDetails);
-
-			savedDetailsList.add(updatedDetails);
 		}
-
 		return savedDetailsList;
 	}
 

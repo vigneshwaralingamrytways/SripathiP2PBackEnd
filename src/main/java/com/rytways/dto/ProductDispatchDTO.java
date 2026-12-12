@@ -17,7 +17,7 @@ public class ProductDispatchDTO {
 
     private String productName;
 
-    private BigDecimal dispatchPlanQty;
+    private BigDecimal dispatchdoQty;
 
     private BigDecimal earlyQty;
     

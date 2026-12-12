@@ -36,7 +36,7 @@ public class DispatchOrderLoadPosition {
 
 	private BigDecimal orderQty;
 
-	private BigDecimal balanceQty;
+//	private BigDecimal balanceQty;
 
 	@Column(precision = 12, scale = 3)
 	private BigDecimal fgQty;
@@ -44,7 +44,7 @@ public class DispatchOrderLoadPosition {
 	private String wapQty;
 
 	@Column(precision = 12, scale = 3)
-	private BigDecimal planQty;
+	private BigDecimal doQty;// mid+fron+back qty
 
 	@Column(precision = 12, scale = 3)
 	private BigDecimal middleQty;

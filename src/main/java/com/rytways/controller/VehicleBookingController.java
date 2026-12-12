@@ -39,6 +39,12 @@ public class VehicleBookingController {
 		return ResponseEntity.ok(booked);
 	}
 
+	@PostMapping("/setStatus")
+	public ResponseEntity<VehicleBookingHdr> setStatus(@RequestBody VehicleBookingHdr vehicleBookingHdr) {
+		VehicleBookingHdr booked = vehicleBookingService.setStatus(vehicleBookingHdr);
+		return ResponseEntity.ok(booked);
+	}
+
 	@PostMapping("/addDispatchOrders/{vehicleBookingHdrId}")
 	public ResponseEntity<Map<String, Object>> addDispatchOrders(@PathVariable Long vehicleBookingHdrId,
 			@RequestBody List<Long> dispatchOrderHdrIds) {
@@ -58,6 +64,12 @@ public class VehicleBookingController {
 	@GetMapping("/getAllBookedVehicle")
 	public ResponseEntity<List<VehicleBookingDTO>> getAllBookedVehicle() {
 		List<VehicleBookingDTO> VehicleBooked = vehicleBookingService.getAllBooking();
+		return ResponseEntity.ok(VehicleBooked);
+	}
+
+	@GetMapping("/getAllBookingForLoading")
+	public ResponseEntity<List<VehicleBookingDTO>> getAllBookingForLoading() {
+		List<VehicleBookingDTO> VehicleBooked = vehicleBookingService.getAllBookingForLoading();
 		return ResponseEntity.ok(VehicleBooked);
 	}
 

@@ -15,7 +15,7 @@ public class UnitWiseDispatchDTO {
 
 	private String unit;
 
-	private BigDecimal dispatchPlanQty;
+	private BigDecimal dispatchdoQty;
 
 	private BigDecimal earlyQty;
 

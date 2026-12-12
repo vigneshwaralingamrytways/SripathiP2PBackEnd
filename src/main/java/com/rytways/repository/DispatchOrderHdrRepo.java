@@ -23,8 +23,11 @@ public interface DispatchOrderHdrRepo
 	List<DispatchOrderHdr> findAllForDoInvoiceOrdersDesc();
 
 	List<DispatchOrderHdr> findByIsVehicleBookedNot(String isVehicleBooked);
-	@Query("SELECT d FROM DispatchOrderHdr d  where d.isVehicleBooked = 'No' ORDER BY d.dispatchOrderHdrId DESC")
+//	@Query("SELECT d FROM DispatchOrderHdr d  where d.isVehicleBooked = 'No'  AND d.dispatchStatus.dispatchStatusId = 1 ORDER BY d.dispatchOrderHdrId DESC")
+//	List<DispatchOrderHdr> findAllByIsVehicleBookedDesc();
+
+	@Query("SELECT DISTINCT d FROM DispatchOrderHdr d " + "JOIN d.dispatchOrderDetails det "
+			+ "JOIN det.dispatchOrderLoadPosition lp " + "WHERE d.isVehicleBooked = 'No' "
+			+ "AND d.dispatchStatus.dispatchStatusId = 1 " + "AND lp.doQty > 0 " + "ORDER BY d.dispatchOrderHdrId DESC")
 	List<DispatchOrderHdr> findAllByIsVehicleBookedDesc();
-
-
 }

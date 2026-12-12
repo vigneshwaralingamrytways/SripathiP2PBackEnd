@@ -37,9 +37,9 @@ public class DispatchOrderHdrController {
 		return dispatchOrderHdrService.deleteDispatch(dispatchOrderHdrId);
 	}
 
-	@GetMapping("/getAllByIsVehicleBooked")
-	public List<DispatchOrderHdr> getAllByIsVehicleBooked() {
-		return dispatchOrderHdrService.getAllByIsVehicleBooked();
+	@GetMapping("/getNonBookedDo")
+	public List<DispatchOrderHdr> getNonBookedDo() {
+		return dispatchOrderHdrService.getNonBookedDo();
 	}
 
 	@GetMapping("/getDispatchOrderHdrForDo")
@@ -82,10 +82,10 @@ public class DispatchOrderHdrController {
 		return ResponseEntity.ok(updated);
 	}
 
-	@PostMapping("/createLoadPositions")
-	public ResponseEntity<DispatchOrderLoadPosition> createLoadPositions(
+	@PostMapping("/updateLoadPositions")
+	public ResponseEntity<DispatchOrderLoadPosition> updateLoadPositions(
 			@RequestBody DispatchOrderLoadPosition DispatchOrderLoadPosition) {
-		DispatchOrderLoadPosition updated = dispatchOrderHdrService.createLoadPOstions(DispatchOrderLoadPosition);
+		DispatchOrderLoadPosition updated = dispatchOrderHdrService.updateLoadPositions(DispatchOrderLoadPosition);
 		return ResponseEntity.ok(updated);
 	}
 

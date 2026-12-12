@@ -25,6 +25,7 @@ public class CoDetailDTO {
 	private String modeOfPacking; 
 	
 	private BigDecimal quantity;
+	private BigDecimal balanceQty;
 	
 	private Double stdPrice;
 	

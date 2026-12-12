@@ -249,7 +249,7 @@ public interface CoDetailRepo extends JpaRepository<CoDetail, Long>, JpaSpecific
 
 	// ----------------------------------------For Dispatch
 	// Report-------------------------------------------------------------
-//	@Query(value = "SELECT " + "    cd.unit, " + "    SUM(cd.quantity) AS dispatchPlanQty, "
+//	@Query(value = "SELECT " + "    cd.unit, " + "    SUM(cd.quantity) AS dispatchdoQty, "
 //			+ "    SUM(IFNULL(inv.earlyQty, 0)) AS earlyQty, " + "    SUM(IFNULL(inv.onTimeQty, 0)) AS onTimeQty, "
 //			+ "    SUM(IFNULL(inv.lateQty, 0)) AS lateQty, "
 //			+ "    SUM(IFNULL(inv.totalDispatchedQty, 0)) AS totalDispatchedQty, "
@@ -268,7 +268,7 @@ public interface CoDetailRepo extends JpaRepository<CoDetail, Long>, JpaSpecific
 //	List<Object[]> getUnitWiseDispatch(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
 
 	// Dispatch Plan Qty
-	@Query(value = "SELECT " + " cd.unit, " + " SUM(cd.quantity) AS dispatchPlanQty, "
+	@Query(value = "SELECT " + " cd.unit, " + " SUM(cd.quantity) AS dispatchdoQty, "
 			+ " SUM(IFNULL(inv.earlyQty,0)) AS earlyQty, " + " SUM(IFNULL(inv.onTimeQty,0)) AS onTimeQty, "
 			+ " SUM(IFNULL(inv.lateQty,0)) AS lateQty, "
 			+ " SUM(IFNULL(inv.totalDispatchedQty,0)) AS totalDispatchedQty " + "FROM co_detail cd "
@@ -322,7 +322,7 @@ public interface CoDetailRepo extends JpaRepository<CoDetail, Long>, JpaSpecific
 			@Param("backlogEndDate") LocalDate backlogEndDate);
 //	@Query(value = "SELECT " + "    ch.customer AS customerId, " + "    ch.dealer_direct_customer AS dealerId, "
 //			+ "    dealer.customer_name AS dealerName, " + "    cust.customer_name AS customerName, "
-//			+ "    SUM(cd.quantity) AS dispatchPlanQty, " + "    SUM(IFNULL(inv.earlyQty, 0)) AS earlyQty, "
+//			+ "    SUM(cd.quantity) AS dispatchdoQty, " + "    SUM(IFNULL(inv.earlyQty, 0)) AS earlyQty, "
 //			+ "    SUM(IFNULL(inv.onTimeQty, 0)) AS onTimeQty, " + "    SUM(IFNULL(inv.lateQty, 0)) AS lateQty, "
 //			+ "    SUM(IFNULL(inv.totalDispatchedQty, 0)) AS totalDispatchedQty, "
 //			+ "    SUM(GREATEST(cd.quantity - IFNULL(inv.totalDispatchedQty, 0),0)) AS pendingQty "
@@ -347,7 +347,7 @@ public interface CoDetailRepo extends JpaRepository<CoDetail, Long>, JpaSpecific
 	// Dispatch Plan
 	@Query(value = "SELECT " + "    ch.customer AS customerId, " + "    ch.dealer_direct_customer AS dealerId, "
 			+ "    dealer.customer_name AS dealerName, " + "    cust.customer_name AS customerName, "
-			+ "    SUM(cd.quantity) AS dispatchPlanQty, " + "    SUM(IFNULL(inv.earlyQty, 0)) AS earlyQty, "
+			+ "    SUM(cd.quantity) AS dispatchdoQty, " + "    SUM(IFNULL(inv.earlyQty, 0)) AS earlyQty, "
 			+ "    SUM(IFNULL(inv.onTimeQty, 0)) AS onTimeQty, " + "    SUM(IFNULL(inv.lateQty, 0)) AS lateQty, "
 			+ "    SUM(IFNULL(inv.totalDispatchedQty, 0)) AS totalDispatchedQty " + "FROM co_detail cd "
 			+ "INNER JOIN co_hdr ch ON ch.row_id = cd.co_hdr_id "
@@ -403,7 +403,7 @@ public interface CoDetailRepo extends JpaRepository<CoDetail, Long>, JpaSpecific
 			@Param("monthStartDate") LocalDate monthStartDate, @Param("backlogEndDate") LocalDate backlogEndDate);
 
 //	@Query(value = "SELECT " + " cd.product_id AS productId, " + " pc.quality AS productName, "
-//			+ " SUM(cd.quantity) AS dispatchPlanQty, " + " SUM(IFNULL(inv.earlyQty, 0)) AS earlyQty, "
+//			+ " SUM(cd.quantity) AS dispatchdoQty, " + " SUM(IFNULL(inv.earlyQty, 0)) AS earlyQty, "
 //			+ " SUM(IFNULL(inv.onTimeQty, 0)) AS onTimeQty, " + " SUM(IFNULL(inv.lateQty, 0)) AS lateQty, "
 //			+ " SUM(IFNULL(inv.totalDispatchedQty, 0)) AS totalDispatchedQty, "
 //			+ " SUM(GREATEST(cd.quantity - IFNULL(inv.totalDispatchedQty, 0),0)) AS pendingQty " + "FROM co_detail cd "
@@ -427,7 +427,7 @@ public interface CoDetailRepo extends JpaRepository<CoDetail, Long>, JpaSpecific
 
 	// Dispatch Plan
 	@Query(value = "SELECT " + " cd.product_id AS productId, " + " pc.quality AS productName, "
-			+ " SUM(cd.quantity) AS dispatchPlanQty, " + " SUM(IFNULL(inv.earlyQty, 0)) AS earlyQty, "
+			+ " SUM(cd.quantity) AS dispatchdoQty, " + " SUM(IFNULL(inv.earlyQty, 0)) AS earlyQty, "
 			+ " SUM(IFNULL(inv.onTimeQty, 0)) AS onTimeQty, " + " SUM(IFNULL(inv.lateQty, 0)) AS lateQty, "
 			+ " SUM(IFNULL(inv.totalDispatchedQty, 0)) AS totalDispatchedQty " + "FROM co_detail cd "
 			+ "INNER JOIN co_hdr ch ON ch.row_id = cd.co_hdr_id "
@@ -495,7 +495,7 @@ public interface CoDetailRepo extends JpaRepository<CoDetail, Long>, JpaSpecific
 	Double getOverallMonthlyPendingQty(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
 
 	// New------------------------------------------Unit--------------------------------------------------------------
-	@Query(value = "SELECT " + " cd.unit, " + " SUM(cd.quantity) AS dispatchPlanQty, "
+	@Query(value = "SELECT " + " cd.unit, " + " SUM(cd.quantity) AS dispatchdoQty, "
 			+ " SUM(IFNULL(inv.onTimeQty,0)) AS onTimeQty " + "FROM co_detail cd "
 			+ "INNER JOIN co_hdr ch ON ch.row_id = cd.co_hdr_id " + "LEFT JOIN ( " + "    SELECT "
 			+ "        id.row_id, "
@@ -512,7 +512,7 @@ public interface CoDetailRepo extends JpaRepository<CoDetail, Long>, JpaSpecific
 	// ---------------------------------------------Customer---------------------------------------------
 	@Query(value = "SELECT " + "    ch.customer AS customerId, " + "    ch.dealer_direct_customer AS dealerId, "
 			+ "    dealer.customer_name AS dealerName, " + "    cust.customer_name AS customerName, "
-			+ "    SUM(cd.quantity) AS dispatchPlanQty, " + "    SUM(IFNULL(inv.onTimeQty, 0)) AS onTimeQty "
+			+ "    SUM(cd.quantity) AS dispatchdoQty, " + "    SUM(IFNULL(inv.onTimeQty, 0)) AS onTimeQty "
 			+ "FROM co_detail cd " + "INNER JOIN co_hdr ch ON ch.row_id = cd.co_hdr_id "
 			+ "LEFT JOIN customer_master cust ON cust.id = ch.customer "
 			+ "LEFT JOIN customer_master dealer ON dealer.id = ch.dealer_direct_customer " + "LEFT JOIN ( "
@@ -531,7 +531,7 @@ public interface CoDetailRepo extends JpaRepository<CoDetail, Long>, JpaSpecific
 
 	// --------------------------------Product----------------------------------------
 	@Query(value = "SELECT " + " cd.product_id AS productId, " + " pc.quality AS productName, "
-			+ " SUM(cd.quantity) AS dispatchPlanQty, " + " SUM(IFNULL(inv.onTimeQty, 0)) AS onTimeQty "
+			+ " SUM(cd.quantity) AS dispatchdoQty, " + " SUM(IFNULL(inv.onTimeQty, 0)) AS onTimeQty "
 			+ "FROM co_detail cd " + "INNER JOIN co_hdr ch ON ch.row_id = cd.co_hdr_id "
 			+ "INNER JOIN product_catalog pc ON pc.id = cd.product_id " + "LEFT JOIN ( " + "    SELECT "
 			+ "        id.row_id, "
@@ -548,13 +548,19 @@ public interface CoDetailRepo extends JpaRepository<CoDetail, Long>, JpaSpecific
 	List<Object[]> getProductWiseDispatchAndOnTime(@Param("unit") String unit, @Param("customerId") Long customerId,
 			@Param("dealerId") Long dealerId, @Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
 
-	@Query(value = "SELECT " + "d.product_quality, d.gsm, d.sizea, d.sizeb, " + "SUM(d.quantity) AS total_quantity, "
-			+ "SUM(d.std_price) AS total_std_price, " + "h.order_id, " + "h.po_number ," + "d.cc_date ,"
-			+ "c.customer_name  , h.purchase_date , d.row_id " + "FROM co_detail d "
-			+ "JOIN co_hdr h ON d.co_hdr_id = h.row_id  JOIN customer_master c ON h.customer = c.id "
-			+ "WHERE h.customer IN (:customerId) " + "AND d.status = 'Open'  AND d.is_dispatched = 'No' "
-			+ "GROUP BY d.product_quality, d.gsm, d.sizea, d.sizeb, h.order_id ,h.po_number, " + "      d.cc_date, "
-			+ "       c.customer_name , h.purchase_date , d.row_id ", nativeQuery = true)
+//	@Query(value = "SELECT " + "d.product_quality, d.gsm, d.sizea, d.sizeb, " + "SUM(d.quantity) AS total_quantity, "
+//			+ "SUM(d.std_price) AS total_std_price, " + "h.order_id, " + "h.po_number ," + "d.cc_date ,"
+//			+ "c.customer_name  , h.purchase_date , d.row_id " + "FROM co_detail d "
+//			+ "JOIN co_hdr h ON d.co_hdr_id = h.row_id  JOIN customer_master c ON h.customer = c.id "
+//			+ "WHERE h.customer IN (:customerId) " + "AND d.status = 'Open'  AND d.is_dispatched = 'No' "
+//			+ "GROUP BY d.product_quality, d.gsm, d.sizea, d.sizeb, h.order_id ,h.po_number, " + "      d.cc_date, "
+//			+ "       c.customer_name , h.purchase_date , d.row_id ", nativeQuery = true)
+//	List<Object[]> findByCoHdrsByCustomerForDOCustomerId(@Param("customerId") Long customerId);
+	@Query(value = "SELECT " + "d.product_quality, d.gsm, d.sizea, d.sizeb, d.quantity, d.std_price, "
+			+ "h.order_id, h.po_number, d.cc_date, c.customer_name, h.purchase_date, d.row_id, d.balance_qty "
+			+ "FROM co_detail d " + "JOIN co_hdr h ON d.co_hdr_id = h.row_id "
+			+ "JOIN customer_master c ON h.customer = c.id " + "WHERE h.customer IN (:customerId) "
+			+ "AND d.status = 'Open' AND d.is_dispatched = 'No' AND d.balance_qty > 0", nativeQuery = true)
 	List<Object[]> findByCoHdrsByCustomerForDOCustomerId(@Param("customerId") Long customerId);
 
 }
