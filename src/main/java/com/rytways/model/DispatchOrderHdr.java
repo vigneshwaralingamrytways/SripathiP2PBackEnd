@@ -29,7 +29,7 @@ public class DispatchOrderHdr {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long dispatchOrderHdrId;
 
-	private Long rowId;//coHdr pk id
+	private Long rowId;// coHdr pk id
 	private LocalDate dispatchDate;
 
 	private String dispatchNo;
@@ -62,16 +62,21 @@ public class DispatchOrderHdr {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "dispatchStatusId", nullable = false, insertable = false, updatable = false)
 	private DispatchStatusMaster dispatchStatus;
+	
+	private Long productCategoryId;
 	@Lob
 	private String remarks;
 	private String unit;
 	private String isDetailSaved = "No";
-	private String isVehicleBooked="No";
-	private String isInvoiced="No";
+	private String isVehicleBooked = "No";
+	private String isInvoiced = "No";
+	private String isLoaded = "No";//scan
 	private String destination;
 	@Transient
 	private LocalDate fromDate;
 
 	@Transient
 	private LocalDate toDate;
+	@Transient
+	private List<Long> ids;
 }

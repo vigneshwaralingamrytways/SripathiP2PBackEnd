@@ -22,7 +22,7 @@ public class BookedDispatchDetailDTO {
 	private BigDecimal sizeA;
 	private BigDecimal sizeB;
 	private BigDecimal balanceQty;
-	private BigDecimal plannedQty;
+	private BigDecimal doQty;
 	private BigDecimal backQty;
 	private BigDecimal middleQty;
 	private BigDecimal frontQty;

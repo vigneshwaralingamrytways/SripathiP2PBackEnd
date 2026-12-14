@@ -11,4 +11,6 @@ import com.rytways.model.VehicleBookingDetails;
 public interface VehicleBookingDetailsRepo extends JpaRepository<VehicleBookingDetails, Long> {
 
     List<VehicleBookingDetails> findByVehicleBookingHdrId(Long vehicleBookingHdrId);
+
+	List<VehicleBookingDetails> findByDispatchOrderHdrId(Long dispatchHdrId);
 }

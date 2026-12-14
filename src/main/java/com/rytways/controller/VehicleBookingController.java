@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -39,6 +40,12 @@ public class VehicleBookingController {
 		return ResponseEntity.ok(booked);
 	}
 
+	@PostMapping("/updateVehicle")
+	public ResponseEntity<VehicleBookingHdr> updateVehicle(@RequestBody VehicleBookingHdr vehicleBookingHdr) {
+		VehicleBookingHdr updated = vehicleBookingService.updateVehicle(vehicleBookingHdr);
+		return ResponseEntity.ok(updated);
+	}
+
 	@PostMapping("/setStatus")
 	public ResponseEntity<VehicleBookingHdr> setStatus(@RequestBody VehicleBookingHdr vehicleBookingHdr) {
 		VehicleBookingHdr booked = vehicleBookingService.setStatus(vehicleBookingHdr);
@@ -62,16 +69,24 @@ public class VehicleBookingController {
 	}
 
 	@GetMapping("/getAllBookedVehicle")
-	public ResponseEntity<List<VehicleBookingDTO>> getAllBookedVehicle() {
-		List<VehicleBookingDTO> VehicleBooked = vehicleBookingService.getAllBooking();
+	public ResponseEntity<List<VehicleBookingHdr>> getAllBookedVehicle() {
+//		List<VehicleBookingDTO> VehicleBooked = vehicleBookingService.getAllBooking();
+
+		List<VehicleBookingHdr> VehicleBooked = vehicleBookingService.getAllBookingHdr();
 		return ResponseEntity.ok(VehicleBooked);
 	}
 
-	@GetMapping("/getAllBookingForLoading")
-	public ResponseEntity<List<VehicleBookingDTO>> getAllBookingForLoading() {
-		List<VehicleBookingDTO> VehicleBooked = vehicleBookingService.getAllBookingForLoading();
+	@GetMapping("/getUnLoadedVehicle")
+	public ResponseEntity<List<VehicleBookingDTO>> getUnLoadedVehicle() {
+		List<VehicleBookingDTO> VehicleBooked = vehicleBookingService.getUnLoadedVehicle();
 		return ResponseEntity.ok(VehicleBooked);
 	}
+
+//	@GetMapping("/getAllBookingForLoading/{vehicleBookingHdrId}")
+//	public ResponseEntity<List<VehicleBookingDTO>> getAllBookingForLoading(@PathVariable Long vehicleBookingHdrId) {
+//		List<VehicleBookingDTO> VehicleBooked = vehicleBookingService.getAllBookingForLoading(vehicleBookingHdrId);
+//		return ResponseEntity.ok(VehicleBooked);
+//	}
 
 	@GetMapping("/getVehicleBookingByHdrId/{vehicleBookingHdrId}")
 	public ResponseEntity<VehicleBookingHdr> getVehicleBookingByHdrId(@PathVariable Long vehicleBookingHdrId) {

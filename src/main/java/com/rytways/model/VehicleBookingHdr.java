@@ -57,6 +57,9 @@ public class VehicleBookingHdr extends BaseEntity {
 
 	private Long vehicleBookingStatusId;
 	private String isDispatchOrdered = "No";
+	private String isInvoiced="No";
+	private String isLoaded="No";//scanned
+	private String destination;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "vehicleBookingStatusId", referencedColumnName = "id", nullable = false, insertable = false, updatable = false)

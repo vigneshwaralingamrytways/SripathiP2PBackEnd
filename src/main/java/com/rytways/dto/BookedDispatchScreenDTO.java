@@ -12,6 +12,6 @@ public class BookedDispatchScreenDTO {
     private LocalDate dispatchDate;
     private String invoiceNo;
     private LocalDate invoiceDate;
-    private BigDecimal totalPlannedQty;
+    private BigDecimal totalDoQty;
     private BigDecimal netWeight;
 }

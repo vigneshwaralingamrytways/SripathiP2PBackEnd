@@ -225,7 +225,13 @@ public class DispatchOrderHdrService {
 	public List<DispatchOrderHdr> getAll() {
 		return dispatchOrderHdrRepo.findAllOrdersDesc();
 	}
-
+	
+	 public List<DispatchOrderHdr> getAllDOHdrByStatus(DispatchOrderHdr doHdr) {
+		return dispatchOrderHdrRepo.findAllByStatusDesc(doHdr.getIds());
+	}
+	 public List<DispatchOrderHdr> getDoHdrForInvoice( ) {
+			return dispatchOrderHdrRepo.findAllForDoInvoiceDesc();
+		}
 	public List<DispatchOrderHdr> getAllForDo() {
 		return dispatchOrderHdrRepo.findAllForDoOrdersDesc();
 	}

@@ -86,6 +86,7 @@ import com.rytways.model.RequestDiscountProduct;
 import com.rytways.model.RfqDetail;
 import com.rytways.model.RfqHdr;
 import com.rytways.model.UnitMaster;
+import com.rytways.model.VehicleBookingDetails;
 import com.rytways.model.VoucherTypeMaster;
 import com.rytways.repository.ApprovalProcessRepo;
 import com.rytways.repository.ApprovalsHistoryRepo;
@@ -98,6 +99,7 @@ import com.rytways.repository.ContainerDetailRepo;
 import com.rytways.repository.CustomerInvoiceCreditNoteRepo;
 import com.rytways.repository.CustomerRepository;
 import com.rytways.repository.DispatchDeliveryAddressRepo;
+import com.rytways.repository.DispatchOrderDetailsRepo;
 import com.rytways.repository.DispatchOrderHdrRepo;
 import com.rytways.repository.ExcessPercentRuleForInvoiceRepo;
 import com.rytways.repository.FscCertificateDetailsRepo;
@@ -118,6 +120,8 @@ import com.rytways.repository.RequestDiscountHdrRepo;
 import com.rytways.repository.RequestDiscountProductRepo;
 import com.rytways.repository.SequenceNoForInvoiceRepo;
 import com.rytways.repository.UnitRepository;
+import com.rytways.repository.VehicleBookingDetailsRepo;
+import com.rytways.repository.VehicleBookingHdrRepo;
 import com.rytways.repository.VoucherTypeMasterRepo;
 import com.rytways.security.SecurityUtils;
 import com.rytways.specifications.InvoiceDetailSpecification;
@@ -138,6 +142,13 @@ public class InvoiceDetailService {
 	@Autowired
 	private InvoiceHdrRepo invoiceHdrRepo;
 
+	@Autowired
+	private DispatchOrderDetailsRepo dispatchOrderDetailsRepo;
+	@Autowired
+	private VehicleBookingDetailsRepo vehicleBookingDetailsRepo;
+
+	@Autowired
+	private VehicleBookingHdrRepo vehicleBookingHdrRepo;
 	@Autowired
 	private SequenceNoForInvoiceRepo sequenceNoForInvoiceRepo;
 	@Autowired
@@ -678,7 +689,10 @@ public class InvoiceDetailService {
 				}
 			}
 			savedInvoice = invoiceHdrRepo.save(savedInvoice);
-
+			// for the do
+			if (invoiceHdr.getDispatchOrderHdrId() != null) {
+				syncDispatchOrderDetailsAndHdr(savedInvoice, invoiceHdr);
+			}
 			// ===== STEP: UPDATE CO HDR INVOICE COMPLETION STATUS =====
 
 			// Collect all affected CO HDR IDs from invoice
@@ -1216,6 +1230,9 @@ public class InvoiceDetailService {
 
 			existing = invoiceHdrRepo.save(existing);
 
+			if (updatedHdr.getDispatchOrderHdrId() != null || existing.getDispatchOrderHdrId() != null) {
+				syncDispatchOrderDetailsAndHdr(existing, updatedHdr);
+			}
 			// ================= CASH DISCOUNT (HEADER LEVEL) =================
 
 			BigDecimal cashDiscountPerc = BigDecimal.ZERO;
@@ -2325,6 +2342,85 @@ public class InvoiceDetailService {
 			e.printStackTrace(); // ?? THIS WILL SHOW THE REAL LINE
 			System.out.println("Exception type = " + e.getClass().getName());
 			throw e;
+		}
+	}
+
+	private void syncDispatchOrderDetailsAndHdr(InvoiceHdr savedHdr, InvoiceHdr sourceHdr) {
+		try {
+			Long hdrId = sourceHdr.getDispatchOrderHdrId() != null ? sourceHdr.getDispatchOrderHdrId()
+					: (sourceHdr.getDoHdrId() != null ? sourceHdr.getDoHdrId()
+							: (savedHdr.getDispatchOrderHdrId() != null ? savedHdr.getDispatchOrderHdrId()
+									: savedHdr.getDoHdrId()));
+
+			boolean hasDetailId = savedHdr.getInvoiceDetails() != null
+					&& savedHdr.getInvoiceDetails().stream().anyMatch(d -> d.getDispatchOrderDetailsId() != null);
+
+			if (hdrId == null && !hasDetailId) {
+				return;
+			}
+
+			Set<Long> targetHdrIds = new HashSet<>();
+			if (hdrId != null) {
+				targetHdrIds.add(hdrId);
+			}
+
+			if (savedHdr.getInvoiceDetails() != null) {
+				for (InvoiceDetail det : savedHdr.getInvoiceDetails()) {
+					Long detId = det.getDispatchOrderDetailsId() != null ? det.getDispatchOrderDetailsId() : null;
+
+					if (detId == null) {
+						continue;
+					}
+
+					DispatchOrderDetails doDet = dispatchOrderDetailsRepo.findById(detId)
+							.orElseThrow(() -> new RuntimeException("DispatchOrderDetails not found: " + detId));
+
+					if (doDet.getDispatchOrderHdr() != null
+							&& doDet.getDispatchOrderHdr().getDispatchOrderHdrId() != null) {
+						targetHdrIds.add(doDet.getDispatchOrderHdr().getDispatchOrderHdrId());
+					}
+
+					BigDecimal orderedQty = doDet.getQuantity() != null ? doDet.getQuantity() : BigDecimal.ZERO;
+					BigDecimal existingInvQty = doDet.getInvoicedQty() != null ? doDet.getInvoicedQty()
+							: BigDecimal.ZERO;
+					BigDecimal itemInvQty = det.getInvoicedQty() != null ? det.getInvoicedQty() : BigDecimal.ZERO;
+
+					BigDecimal newInvQty = existingInvQty.add(itemInvQty);
+					BigDecimal newBalQty = orderedQty.subtract(newInvQty);
+					if (newBalQty.compareTo(BigDecimal.ZERO) < 0) {
+						newBalQty = BigDecimal.ZERO;
+					}
+
+					doDet.setInvoicedQty(newInvQty);
+					doDet.setBalanceQty(newBalQty);
+					dispatchOrderDetailsRepo.save(doDet);
+				}
+			}
+
+			for (Long dispatchHdrId : targetHdrIds) {
+				DispatchOrderHdr doHdr = dispatchOrderHdrRepo.findById(dispatchHdrId)
+						.orElseThrow(() -> new RuntimeException("DispatchOrderHdr not found: " + dispatchHdrId));
+
+				if (savedHdr.getInvoiceNo() != null && !savedHdr.getInvoiceNo().trim().isEmpty()) {
+					doHdr.setInvoiceNo(savedHdr.getInvoiceNo());
+				}
+				doHdr.setDispatchStatusId(5L);
+				dispatchOrderHdrRepo.save(doHdr);
+
+				List<VehicleBookingDetails> vbDetails = vehicleBookingDetailsRepo
+						.findByDispatchOrderHdrId(dispatchHdrId);
+				for (VehicleBookingDetails vbd : vbDetails) {
+					if (vbd.getVehicleBookingHdrId() != null) {
+						vehicleBookingHdrRepo.findById(vbd.getVehicleBookingHdrId()).ifPresent(vbHdr -> {
+							vbHdr.setVehicleBookingStatusId(6L);
+							vbHdr.setIsInvoiced("Yes");
+							vehicleBookingHdrRepo.save(vbHdr);
+						});
+					}
+				}
+			}
+		} catch (Exception e) {
+			throw new RuntimeException("error in sycn with do hdrs:" + e.getMessage());
 		}
 	}
 

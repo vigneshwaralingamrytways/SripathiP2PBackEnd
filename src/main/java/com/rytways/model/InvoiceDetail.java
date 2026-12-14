@@ -163,6 +163,7 @@ public class InvoiceDetail extends BaseEntity {
 	private String lotNo;
 
 	private String complaintRaised = "No";
+	private Long dispatchOrderDetailsId;
 
 	@Column(precision = 18, scale = 2)
 	private BigDecimal cashDiscount;

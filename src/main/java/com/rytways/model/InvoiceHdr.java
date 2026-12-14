@@ -214,6 +214,8 @@ public class InvoiceHdr extends BaseEntity {
 
 	private String consigneeName;
 	private String isNoteBook;
+//	@Transient
+	private Long dispatchOrderHdrId;
 
 	@Transient
 	private List<InvoiceDiscount> invoiceDiscount;

@@ -413,7 +413,7 @@ public class DispatchGateEntryService {
 			dto.setInvoiceNo(invoiceHdr.getInvoiceNo());
 			dto.setInvoiceDate(invoiceHdr.getInvoiceDate());
 			dto.setDispatchDate(hdr.getDispatchDate());
-			dto.setTotalPlannedQty(doPlannedSum);
+			dto.setTotalDoQty(doPlannedSum);
 			dto.setNetWeight(calculatedNetWeight);
 
 			result.add(dto);

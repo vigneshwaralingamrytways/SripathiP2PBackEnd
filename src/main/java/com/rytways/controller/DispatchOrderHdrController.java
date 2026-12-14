@@ -32,6 +32,16 @@ public class DispatchOrderHdrController {
 		return dispatchOrderHdrService.getAll();
 	}
 
+	@PostMapping("/getDOByStatus")
+	public List<DispatchOrderHdr> getDOByStatus(@RequestBody DispatchOrderHdr doHdr) {
+		return dispatchOrderHdrService.getAllDOHdrByStatus(doHdr);
+	}
+
+	@GetMapping("/getDoHdrForInvoice")
+	public List<DispatchOrderHdr> getDoHdrForInvoice() {
+		return dispatchOrderHdrService.getDoHdrForInvoice();
+	}
+
 	@DeleteMapping("/deleteDispatch/{dispatchOrderHdrId}")
 	public DispatchOrderHdr deleteDispatch(@PathVariable Long dispatchOrderHdrId) {
 		return dispatchOrderHdrService.deleteDispatch(dispatchOrderHdrId);

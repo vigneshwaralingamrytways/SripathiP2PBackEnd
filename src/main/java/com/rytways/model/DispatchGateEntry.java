@@ -53,6 +53,7 @@ public class DispatchGateEntry {
 	private String weighmentNo;
 	private BigDecimal emptyWeight;// (kg)
 	private BigDecimal fullLoadWeight;
+	private String isGatePass="Yes";//if gate pas is gen then only alowew the out time
 	@Transient
 	private String typeOfTime;
 	@Transient

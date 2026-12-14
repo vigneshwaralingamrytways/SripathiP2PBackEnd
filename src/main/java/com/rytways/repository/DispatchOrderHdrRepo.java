@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.rytways.model.DispatchOrderHdr;
@@ -15,6 +16,17 @@ public interface DispatchOrderHdrRepo
 
 	@Query("SELECT d FROM DispatchOrderHdr d WHERE d.dispatchStatusId NOT IN (100,200,300,400) ORDER BY d.dispatchOrderHdrId DESC")
 	List<DispatchOrderHdr> findAllOrdersDesc();
+
+	@Query("SELECT d FROM DispatchOrderHdr d WHERE d.dispatchStatusId IN (:ids) ORDER BY d.dispatchOrderHdrId DESC")
+	List<DispatchOrderHdr> findAllByStatusDesc(@Param("ids") List<Long> ids);
+
+	
+	
+	@Query("SELECT d FROM DispatchOrderHdr d WHERE d.dispatchStatusId IN (4) AND d.isDetailSaved = 'Yes'"
+			+ " AND d.isVehicleBooked = 'Yes' AND d.isInvoiced = 'No' AND d.isLoaded ='No'  ORDER BY d.dispatchOrderHdrId DESC")
+	List<DispatchOrderHdr> findAllForDoInvoiceDesc();
+	
+	
 
 	@Query("SELECT d FROM DispatchOrderHdr d  where d.dispatchStatusId != 6 AND d.isInvoiced='No' ORDER BY d.dispatchOrderHdrId DESC")
 	List<DispatchOrderHdr> findAllForDoOrdersDesc();

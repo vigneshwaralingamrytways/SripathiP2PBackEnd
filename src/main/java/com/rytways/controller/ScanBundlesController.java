@@ -34,7 +34,8 @@ public class ScanBundlesController {
 		return scanBundlesService.getScanBundleById(id).map(ResponseEntity::ok)
 				.orElse(ResponseEntity.notFound().build());
 	}
-@GetMapping("/findBydispatchOrderDetailsId/{dispatchOrderDetailsId}")
+
+	@GetMapping("/findBydispatchOrderDetailsId/{dispatchOrderDetailsId}")
 	public ResponseEntity<List<ScanBundles>> findBydispatchOrderDetailsId(@PathVariable Long dispatchOrderDetailsId) {
 
 		return ResponseEntity.ok(scanBundlesService.findBydispatchOrderDetailsId(dispatchOrderDetailsId));
@@ -49,6 +50,12 @@ public class ScanBundlesController {
 	@PostMapping("/bulkCreateScanBundles")
 	public ResponseEntity<List<ScanBundles>> createBulk(@RequestBody List<ScanBundles> scanBundles) {
 		List<ScanBundles> savedList = scanBundlesService.createScanBundlesBulk(scanBundles);
+		return new ResponseEntity<>(savedList, HttpStatus.CREATED);
+	}
+
+	@PostMapping("/bulkScanUpdate")
+	public ResponseEntity<List<ScanBundles>> bulkScanUpdate(@RequestBody ScanBundles scanBundles) {
+		List<ScanBundles> savedList = scanBundlesService.bulkUpdate(scanBundles);
 		return new ResponseEntity<>(savedList, HttpStatus.CREATED);
 	}
 

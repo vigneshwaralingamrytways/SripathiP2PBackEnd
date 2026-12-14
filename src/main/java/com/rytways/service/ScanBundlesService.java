@@ -12,6 +12,7 @@ import com.rytways.model.DispatchOrderHdr;
 import com.rytways.model.ScanBundles;
 import com.rytways.repository.DispatchOrderHdrRepo;
 import com.rytways.repository.ScanBundlesRepository;
+import com.rytways.repository.VehicleBookingHdrRepo;
 
 @Service
 public class ScanBundlesService {
@@ -20,9 +21,47 @@ public class ScanBundlesService {
 	private ScanBundlesRepository scanBundlesRepository;
 	@Autowired
 	private DispatchOrderHdrRepo dispatchOrderHdrRepo;
+	@Autowired
+	private VehicleBookingHdrRepo vehicleBookingHdrRepo;
 
 	public List<ScanBundles> getAllScanBundles() {
 		return scanBundlesRepository.findAll();
+	}
+
+	@Transactional
+	public List<ScanBundles> bulkUpdate(ScanBundles scanBundles) {
+		try {
+			List<ScanBundles> ret = scanBundlesRepository
+					.findByDispatchOrderDetailsId(scanBundles.getDispatchOrderDetailsId());
+			if (ret == null || ret.isEmpty()) {
+				return Collections.emptyList();
+			}
+
+			for (ScanBundles sb : ret) {
+				sb.setNoOfBundle(scanBundles.getNoOfBundle());
+			}
+			List<ScanBundles> savedList = scanBundlesRepository.saveAll(ret);
+			if ("Yes".equalsIgnoreCase(scanBundles.getIsFinalSave())) {
+				if (scanBundles.getVehicleBookinghdrId() == null) {
+					throw new RuntimeException("Vehicle booking id is required when isFinalSave is Yes");
+				}
+				int updatedCount = vehicleBookingHdrRepo.updateStatusToFiveById(scanBundles.getVehicleBookinghdrId());
+				if (updatedCount == 0) {
+					throw new RuntimeException(
+							"Vehicle booking not found with id: " + scanBundles.getVehicleBookinghdrId());
+				}
+			}
+			return savedList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			Throwable root = e;
+			while (root.getCause() != null) {
+				root = root.getCause();
+			}
+
+			throw new RuntimeException("Error in bulkUpdate:" + root.getMessage(), e);
+
+		}
 	}
 
 	public Optional<ScanBundles> getScanBundleById(Long scanItemId) {
@@ -76,7 +115,7 @@ public class ScanBundlesService {
 		existing.setBundleNo(updatedBundle.getBundleNo());
 		existing.setVehicleBookingDetailsId(updatedBundle.getVehicleBookingDetailsId());
 		existing.setDispatchNo(updatedBundle.getDispatchNo());
-		existing.setPlannedQty(updatedBundle.getPlannedQty());
+		existing.setDoQty(updatedBundle.getDoQty());
 		existing.setInvoiceNo(updatedBundle.getInvoiceNo());
 		existing.setCoHdrId(updatedBundle.getCoHdrId());
 		existing.setCoDetailsId(updatedBundle.getCoDetailsId());
