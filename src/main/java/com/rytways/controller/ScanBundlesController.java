@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.rytways.model.DispatchOrderDetails;
 import com.rytways.model.ScanBundles;
 import com.rytways.service.ScanBundlesService;
 
@@ -27,6 +28,12 @@ public class ScanBundlesController {
 	@GetMapping("/getAll")
 	public ResponseEntity<List<ScanBundles>> getAll() {
 		return ResponseEntity.ok(scanBundlesService.getAllScanBundles());
+	}
+
+	@PostMapping("/saveLoaded")
+	public ResponseEntity<DispatchOrderDetails> saveLoaded(@RequestBody ScanBundles scanBundle) {
+		DispatchOrderDetails saved = scanBundlesService.saveLoaded(scanBundle);
+		return new ResponseEntity<>(saved, HttpStatus.CREATED);
 	}
 
 	@GetMapping("/findByScanBundleId/{id}")

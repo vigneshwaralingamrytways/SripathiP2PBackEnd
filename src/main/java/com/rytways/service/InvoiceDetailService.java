@@ -2405,6 +2405,8 @@ public class InvoiceDetailService {
 					doHdr.setInvoiceNo(savedHdr.getInvoiceNo());
 				}
 				doHdr.setDispatchStatusId(5L);
+				doHdr.setIsInvoiced("Yes");
+				doHdr.setIsVehicleBooked("Yes");
 				dispatchOrderHdrRepo.save(doHdr);
 
 				List<VehicleBookingDetails> vbDetails = vehicleBookingDetailsRepo

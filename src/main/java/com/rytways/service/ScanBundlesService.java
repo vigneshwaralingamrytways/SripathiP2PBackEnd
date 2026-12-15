@@ -8,8 +8,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.rytways.model.DispatchOrderDetails;
 import com.rytways.model.DispatchOrderHdr;
 import com.rytways.model.ScanBundles;
+import com.rytways.repository.DispatchOrderDetailsRepo;
 import com.rytways.repository.DispatchOrderHdrRepo;
 import com.rytways.repository.ScanBundlesRepository;
 import com.rytways.repository.VehicleBookingHdrRepo;
@@ -23,9 +25,20 @@ public class ScanBundlesService {
 	private DispatchOrderHdrRepo dispatchOrderHdrRepo;
 	@Autowired
 	private VehicleBookingHdrRepo vehicleBookingHdrRepo;
+	@Autowired
+	private DispatchOrderDetailsRepo dispatchOrderDetailsRepo;
 
 	public List<ScanBundles> getAllScanBundles() {
 		return scanBundlesRepository.findAll();
+	}
+
+	public DispatchOrderDetails saveLoaded(ScanBundles scanBundles) {
+		DispatchOrderDetails doDetails = dispatchOrderDetailsRepo.findById(scanBundles.getDispatchOrderDetailsId())
+				.orElseThrow(() -> new RuntimeException(
+						" there is no data with this  Id:" + scanBundles.getDispatchOrderDetailsId()));
+
+		doDetails.setIsLoaded("Yes");
+		return dispatchOrderDetailsRepo.save(doDetails);
 	}
 
 	@Transactional

@@ -176,6 +176,8 @@ public class DispatchOrderDetails {
 
 	@Column(precision = 18, scale = 2)
 	private BigDecimal nsr;
+	
+	private String isLoaded="No";
 
 //	@Transient
 	private String uom;

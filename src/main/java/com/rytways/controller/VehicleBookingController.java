@@ -82,6 +82,12 @@ public class VehicleBookingController {
 		return ResponseEntity.ok(VehicleBooked);
 	}
 
+	@GetMapping("/getLoadedVehicle")
+	public ResponseEntity<List<VehicleBookingDTO>> getLoadedVehicle() {
+		List<VehicleBookingDTO> VehicleBooked = vehicleBookingService.getLoadedVehicle();
+		return ResponseEntity.ok(VehicleBooked);
+	}
+
 //	@GetMapping("/getAllBookingForLoading/{vehicleBookingHdrId}")
 //	public ResponseEntity<List<VehicleBookingDTO>> getAllBookingForLoading(@PathVariable Long vehicleBookingHdrId) {
 //		List<VehicleBookingDTO> VehicleBooked = vehicleBookingService.getAllBookingForLoading(vehicleBookingHdrId);

@@ -22,17 +22,43 @@ public interface VehicleBookingHdrRepo extends JpaRepository<VehicleBookingHdr, 
 			+ "WHERE  v.vehicleBookingHdrId = :id AND  v.vehicleBookingStatusId  in ( 6 ) ")
 	Optional<VehicleBookingHdr> getVehicleBookingHdrForLoad(@Param("id") Long id);
 
+//	@Query("SELECT DISTINCT v FROM VehicleBookingHdr v " + "JOIN v.vehicleBookingDetails vbd "
+//			+ "JOIN vbd.dispatchOrderHdr d " + "WHERE d.isDetailSaved = 'Yes' " + "AND d.isInvoiced = 'Yes' "
+//			+ "AND d.isLoaded = 'No' " + "AND d.isVehicleBooked = 'Yes' " + "AND d.dispatchStatusId = 5")
+//	List<VehicleBookingHdr> getVehicleBookingHdrUnLoaded();
+
+//	@Query("SELECT DISTINCT v FROM VehicleBookingHdr v " + "JOIN v.vehicleBookingDetails vbd "
+//			+ "JOIN vbd.dispatchOrderHdr d " + "JOIN d.dispatchOrderDetails dod " + "WHERE d.isDetailSaved = 'Yes' "
+//			+ "AND d.isInvoiced = 'Yes' " + "AND (d.isLoaded = 'No' OR d.isLoaded IS NULL) "
+//			+ "AND d.isVehicleBooked = 'Yes' " + "AND d.dispatchStatusId = 5 "
+//			+ "AND (dod.isLoaded = 'No' OR dod.isLoaded IS NULL)")
+//	List<VehicleBookingHdr> getVehicleBookingHdrUnLoaded();
+
+	@Query("SELECT DISTINCT v FROM VehicleBookingHdr v "
+			+ "JOIN v.vehicleBookingDetails vbd "
+			+ "JOIN vbd.dispatchOrderHdr d "
+			+ "WHERE d.isDetailSaved = 'Yes' "
+			+ "AND d.isInvoiced = 'Yes' "
+			+ "AND d.isLoaded = 'No' "
+			+ "AND d.isVehicleBooked = 'Yes' "
+			+ "AND d.dispatchStatusId = 5 "
+			+ "AND EXISTS ("
+			+ "    SELECT 1 FROM VehicleBookingDetails vbd2 "
+			+ "    JOIN vbd2.dispatchOrderHdr d2 "
+			+ "    JOIN d2.dispatchOrderDetails dod2 "
+			+ "    WHERE vbd2.vehicleBookingHdr.vehicleBookingHdrId = v.vehicleBookingHdrId "
+			+ "    AND dod2.isLoaded = 'No'"
+			+ ")")
+	List<VehicleBookingHdr> getVehicleBookingHdrUnLoaded();
+
 	@Query("SELECT DISTINCT v FROM VehicleBookingHdr v " + "JOIN v.vehicleBookingDetails vbd "
 			+ "JOIN vbd.dispatchOrderHdr d " + "WHERE d.isDetailSaved = 'Yes' " + "AND d.isInvoiced = 'Yes' "
-			+ "AND d.isLoaded = 'No' " + "AND d.isVehicleBooked = 'Yes' " + "AND d.dispatchStatusId = 5")
-	List<VehicleBookingHdr> getVehicleBookingHdrUnLoaded();
-	
-	
+			+ "AND d.isLoaded = 'Yes' " + "AND d.isVehicleBooked = 'Yes' " + "AND d.dispatchStatusId = 6")
+	List<VehicleBookingHdr> getVehicleBookingHdrLoaded();
+
 	@Modifying
 	@Transactional
 	@Query("UPDATE VehicleBookingHdr v SET v.vehicleBookingStatusId = 5 WHERE v.vehicleBookingHdrId = :vehicleBookingHdrId")
 	int updateStatusToFiveById(@Param("vehicleBookingHdrId") Long vehicleBookingHdrId);
-	
-	
 
 }
