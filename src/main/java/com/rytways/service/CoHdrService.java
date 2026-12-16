@@ -2577,7 +2577,7 @@ public class CoHdrService {
 					.orElseThrow(() -> new IllegalArgumentException("Co Hdr Id Not Found"));
 		} catch (Exception e) {
 			e.printStackTrace();
-			throw new RuntimeException("Failed To Update");
+			throw new RuntimeException("Failed To Update"+e.getMessage());
 		}
 	}
 
@@ -3037,15 +3037,15 @@ public class CoHdrService {
 						"Order quantity cannot be less than already invoiced quantity: " + currentAlreadyInvoiced);
 			}
 			BigDecimal newBalanceQty = updatedDetail.getQuantity().subtract(currentAlreadyInvoiced);
-			if (newBalanceQty.compareTo(BigDecimal.ZERO) < 0) {
-				throw new IllegalArgumentException("Balance quantity cannot be less than zero.");
-			}
+//			if (newBalanceQty.compareTo(BigDecimal.ZERO) < 0) {
+//				throw new IllegalArgumentException("Balance quantity cannot be less than zero.");
+//			}
 //			existingDetail.setQuantity(updatedDetail.getQuantity());
 
 			existingDetail.setQuantity(updatedDetail.getQuantity());
 			existingDetail.setInvoicedQty(currentAlreadyInvoiced);
 			existingDetail.setBalanceQty(newBalanceQty);
-
+			existingDetail.setStatus(newBalanceQty.compareTo(BigDecimal.ZERO) > 0 ? "Open" : "Closed");
 			existingDetail.setReamWeight(updatedDetail.getReamWeight());
 			existingDetail.setModifyRemarks(updatedDetail.getModifyRemarks());
 			existingDetail.setCancelled(updatedDetail.isCancelled());
@@ -3124,6 +3124,9 @@ public class CoHdrService {
 		coDetailTransactionRepo.saveAll(txnDetails);
 
 		// ?? Save CO
+		boolean allClosed = existingOrder.getCoDetails().stream()
+		        .allMatch(d -> "Closed".equalsIgnoreCase(d.getStatus()));
+		existingOrder.setInvoiceStatus(allClosed ? "Closed" : "Open");
 		coHdrRepo.save(existingOrder);
 
 		// =========================================================

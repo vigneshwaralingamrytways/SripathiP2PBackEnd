@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.rytways.model.VehicleBookingHdr;
+import com.rytways.model.VehicleBookingHdr; 
 
 @Repository
 public interface VehicleBookingHdrRepo extends JpaRepository<VehicleBookingHdr, Long> {
@@ -60,5 +60,7 @@ public interface VehicleBookingHdrRepo extends JpaRepository<VehicleBookingHdr, 
 	@Transactional
 	@Query("UPDATE VehicleBookingHdr v SET v.vehicleBookingStatusId = 5 WHERE v.vehicleBookingHdrId = :vehicleBookingHdrId")
 	int updateStatusToFiveById(@Param("vehicleBookingHdrId") Long vehicleBookingHdrId);
+
+	List<VehicleBookingHdr> findAllByVehicleNumberOrderByVehicleBookingHdrIdDesc(String vehicleNumber);
 
 }

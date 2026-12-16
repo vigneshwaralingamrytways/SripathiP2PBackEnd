@@ -59,6 +59,52 @@ public class VehicleBookingService {
 
 	}
 
+	@Transactional
+	public void deleteVehicleBookingAndDetails(Long vehicleBookingHdrId) {
+		try {
+			if (vehicleBookingHdrId == null) {
+				throw new IllegalArgumentException("vehicleBookingHdrId cannot be null");
+			}
+
+			VehicleBookingHdr bookingHdr = vehicleBookingHdrRepo.findById(vehicleBookingHdrId).orElseThrow(
+					() -> new RuntimeException("VehicleBookingHdr not found with id: " + vehicleBookingHdrId));
+
+			if (bookingHdr.getVehicleBookingDetails() != null && !bookingHdr.getVehicleBookingDetails().isEmpty()) {
+				List<VehicleBookingDetails> detailsToDelete = new ArrayList<>(bookingHdr.getVehicleBookingDetails());
+
+				for (VehicleBookingDetails det : detailsToDelete) {
+					Long doHdrId = det.getDispatchOrderHdrId();
+					if (doHdrId != null) {
+						DispatchOrderHdr doHdr = det.getDispatchOrderHdr() != null ? det.getDispatchOrderHdr()
+								: dispatchOrderHdrRepo.findById(doHdrId).orElse(null);
+
+						if (doHdr != null) {
+							doHdr.setIsVehicleBooked("No");
+							doHdr.setDispatchStatusId(1L);
+							dispatchOrderHdrRepo.save(doHdr);
+						}
+					}
+				}
+
+				bookingHdr.getVehicleBookingDetails().clear();
+				vehicleBookingDetailsRepo.deleteAll(detailsToDelete);
+				vehicleBookingDetailsRepo.flush();
+			}
+
+			vehicleBookingHdrRepo.delete(bookingHdr);
+			vehicleBookingHdrRepo.flush();
+		} catch (Exception e) {
+			e.printStackTrace();
+			Throwable root = e;
+			while (root.getCause() != null) {
+				root = root.getCause();
+			}
+
+			throw new RuntimeException("Error :" + root.getMessage(), e);
+
+		}
+	}
+
 //	@Transactional(readOnly = true)
 	public VehicleBookingHdr getbookingDetails(Long vehicleBookingHdrId) {
 		try {
@@ -162,8 +208,6 @@ public class VehicleBookingService {
 		return vehicleBookingDTOs;
 	}
 
-	
-	
 	public List<VehicleBookingDTO> getLoadedVehicle() {
 		List<VehicleBookingHdr> allVehBooked = vehicleBookingHdrRepo.getVehicleBookingHdrLoaded();
 		List<VehicleBookingDTO> vehicleBookingDTOs = new ArrayList<VehicleBookingDTO>();
@@ -199,8 +243,6 @@ public class VehicleBookingService {
 		return vehicleBookingDTOs;
 	}
 
-	
-	
 	@Transactional
 	public VehicleBookingHdr bookVehicle(VehicleBookingHdr bookingHdr) {
 		List<VehicleBookingDetails> incomingDetails = bookingHdr.getVehicleBookingDetails();
@@ -249,7 +291,7 @@ public class VehicleBookingService {
 		existingHdr.setVehicleTypeMasterId(bookingHdr.getVehicleTypeMasterId());
 		existingHdr.setVehicleNumber(bookingHdr.getVehicleNumber());
 		existingHdr.setCapacity(bookingHdr.getCapacity());
-		
+
 		existingHdr.setCharges(bookingHdr.getCharges());
 		existingHdr.setDriverContact(bookingHdr.getDriverContact());
 		existingHdr.setTransportName(bookingHdr.getTransportName());

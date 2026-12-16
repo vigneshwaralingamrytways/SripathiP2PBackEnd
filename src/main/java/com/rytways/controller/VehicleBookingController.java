@@ -7,10 +7,10 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -44,6 +44,21 @@ public class VehicleBookingController {
 	public ResponseEntity<VehicleBookingHdr> updateVehicle(@RequestBody VehicleBookingHdr vehicleBookingHdr) {
 		VehicleBookingHdr updated = vehicleBookingService.updateVehicle(vehicleBookingHdr);
 		return ResponseEntity.ok(updated);
+	}
+
+	@DeleteMapping("/deleteBooking/{vehicleBookingHdrId}")
+	public ResponseEntity<?> deleteBooking(@PathVariable Long vehicleBookingHdrId) {
+		Map<String, Object> response = new HashMap<>();
+		try {
+			vehicleBookingService.deleteVehicleBookingAndDetails(vehicleBookingHdrId);
+			response.put("status", "success");
+			response.put("message", "Vehicle Booking Deleted successfully");
+			return ResponseEntity.ok(response);
+		} catch (Exception e) {
+			response.put("status", "failed");
+			response.put("message", e.getMessage());
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+		}
 	}
 
 	@PostMapping("/setStatus")

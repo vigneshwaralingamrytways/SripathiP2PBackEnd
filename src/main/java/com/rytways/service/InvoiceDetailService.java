@@ -3269,7 +3269,7 @@ public class InvoiceDetailService {
 		JRBeanCollectionDataSource datasource = new JRBeanCollectionDataSource(entries);
 
 		parameters.put("dataset", datasource);
-
+//
 		JasperReport report = null;
 		if (invoice.getCompanyId() == 1) {
 			report = JasperCompileManager.compileReport(getClass().getResourceAsStream("/reports/OrderInvoice.jrxml"));
@@ -3282,6 +3282,7 @@ public class InvoiceDetailService {
 		JasperExportManager.exportReportToPdfStream(jasperPrint, byteArrayOutputStream);
 		byte[] pdfData = byteArrayOutputStream.toByteArray();
 		return outputStream -> outputStream.write(pdfData);
+		
 	}
 
 	public InvoiceHdr updateStatus(Long invoiceId) {

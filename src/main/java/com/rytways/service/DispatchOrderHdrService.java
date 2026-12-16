@@ -2,6 +2,7 @@ package com.rytways.service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -89,7 +90,9 @@ public class DispatchOrderHdrService {
 		}
 	}
 
-	public List<DispatchOrderHdr> getNonBookedDo() {
+	public List<DispatchOrderHdr> getNonBookedDo(String units) {
+		List<String> unitList = Arrays.stream(units.split(",")).map(String::trim).filter(s -> !s.isEmpty())
+				.collect(Collectors.toList());
 		return dispatchOrderHdrRepo.findAllByIsVehicleBookedDesc();
 	}
 
@@ -225,13 +228,15 @@ public class DispatchOrderHdrService {
 	public List<DispatchOrderHdr> getAll() {
 		return dispatchOrderHdrRepo.findAllOrdersDesc();
 	}
-	
-	 public List<DispatchOrderHdr> getAllDOHdrByStatus(DispatchOrderHdr doHdr) {
+
+	public List<DispatchOrderHdr> getAllDOHdrByStatus(DispatchOrderHdr doHdr) {
 		return dispatchOrderHdrRepo.findAllByStatusDesc(doHdr.getIds());
 	}
-	 public List<DispatchOrderHdr> getDoHdrForInvoice( ) {
-			return dispatchOrderHdrRepo.findAllForDoInvoiceDesc();
-		}
+
+	public List<DispatchOrderHdr> getDoHdrForInvoice() {
+		return dispatchOrderHdrRepo.findAllForDoInvoiceDesc();
+	}
+
 	public List<DispatchOrderHdr> getAllForDo() {
 		return dispatchOrderHdrRepo.findAllForDoOrdersDesc();
 	}

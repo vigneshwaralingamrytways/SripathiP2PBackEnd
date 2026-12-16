@@ -1,5 +1,6 @@
 package com.rytways.service;
 
+import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -11,7 +12,10 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import com.rytways.dto.BookedDispatchScreenDTO;
 import com.rytways.model.DispatchGateEntry;
@@ -20,13 +24,26 @@ import com.rytways.model.DispatchOrderHdr;
 import com.rytways.model.DispatchOrderLoadPosition;
 import com.rytways.model.DoHdr;
 import com.rytways.model.InvoiceHdr;
+import com.rytways.model.Users;
 import com.rytways.model.VehicleBooking;
 import com.rytways.model.VehicleBookingDetails;
+import com.rytways.model.VehicleBookingHdr;
 import com.rytways.repository.DispatchGateEntryRepository;
 import com.rytways.repository.DoHdrRepo;
 import com.rytways.repository.InvoiceHdrRepo;
+import com.rytways.repository.UserRepository;
 import com.rytways.repository.VehicleBookingDetailsRepo;
+import com.rytways.repository.VehicleBookingHdrRepo;
 import com.rytways.repository.VehicleBookingRepo;
+import com.rytways.security.SecurityUtils;
+
+import net.sf.jasperreports.engine.JREmptyDataSource;
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
 
 @Service
 public class DispatchGateEntryService {
@@ -34,16 +51,80 @@ public class DispatchGateEntryService {
 	@Autowired
 	private DispatchGateEntryRepository dispatchGateEntryRepository;
 	@Autowired
-	private VehicleBookingRepo vehicleBookingRepo;
+	private VehicleBookingHdrRepo vehicleBookingHdrRepo;
 	@Autowired
 	private VehicleBookingDetailsRepo vehicleBookingDetailsRepo;
 	@Autowired
 	private DoHdrRepo doHdrRepo;
 	@Autowired
 	private InvoiceHdrRepo invoiceHdrRepo;
+	@Autowired
+	private VehicleBookingService vehicleBookingService;
+
+	@Autowired
+	private UserRepository userRepository;
 
 	public List<DispatchGateEntry> getAllDispatchGateEntry() {
 		return dispatchGateEntryRepository.findAll();
+	}
+
+	public DispatchGateEntry getPassApprove(DispatchGateEntry newEntry) {
+		try {
+			VehicleBookingHdr vehBook = vehicleBookingHdrRepo.findById(newEntry.getVehicleBookingHdrId())
+					.orElseThrow(() -> new RuntimeException(
+							"There is no vehBook with this id:" + newEntry.getVehicleBookingHdrId()));
+
+			DispatchGateEntry exEntry = dispatchGateEntryRepository
+					.findByVehicleBookingHdrId(vehBook.getVehicleBookingHdrId()).orElseThrow(() -> new RuntimeException(
+							"There is no DispatchGateEntry with this id:" + newEntry.getDispatchGateEntryId()));
+
+//			DispatchGateEntry exEntry = dispatchGateEntryRepository.findById(vehBook.getDispatchOrderHdrId())
+//					.orElseThrow(() -> new RuntimeException(
+//							"There is no Obj with this id:" + newEntry.getDispatchGateEntryId()));
+//			if (exEntry.getVehicleBookingHdr().getVehicleBookingStatusId() == 7L) {
+			if (exEntry.getVehicleBookingHdr().getVehicleBookingStatusId() == 6L) {
+				User currentUser = SecurityUtils.getCurrentUser();
+
+				String username = currentUser.getUsername();
+
+				Optional<Users> userOptional = userRepository.findByUserName(username);
+
+				Users approvedUser = null;
+
+				if (userOptional.isPresent()) {
+					approvedUser = userOptional.get();
+				} else {
+					throw new UsernameNotFoundException("User Not Found");
+				}
+
+				exEntry.setApprovedBy(Long.valueOf(approvedUser.getUserId()));
+				exEntry.setApprovedOn(LocalDateTime.now());
+				exEntry.setGateEntryStatus("Approved");
+				vehBook.setVehicleBookingStatusId(8L);
+				vehicleBookingHdrRepo.save(vehBook);
+				return dispatchGateEntryRepository.save(exEntry);
+			} else {
+				throw new RuntimeException(
+						"Please genreate a Invoice before Approve the GatePass for the Vehicle Booking No : "
+								+ exEntry.getVehicleBookingHdr().getVehicleBookingNo());
+
+			}
+//			}
+//			else {
+//				throw new RuntimeException("Please genreate a Gate Pass before Approve" );
+//	
+//			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			Throwable root = e;
+			while (root.getCause() != null) {
+				root = root.getCause();
+			}
+
+			throw new RuntimeException("Error :" + root.getMessage(), e);
+
+		}
+
 	}
 
 	public DispatchGateEntry saveDispatchGateEntry(DispatchGateEntry entry) {
@@ -118,13 +199,13 @@ public class DispatchGateEntryService {
 //	}
 	public DispatchGateEntry getFitnessCheck(DispatchGateEntry entry) {
 
-		List<VehicleBooking> bookings = vehicleBookingRepo
-				.findAllByVehicleNumberOrderByVehicleBookingIdDesc(entry.getVehicleNumber());
+		List<VehicleBookingHdr> bookings = vehicleBookingHdrRepo
+				.findAllByVehicleNumberOrderByVehicleBookingHdrIdDesc(entry.getVehicleNumber());
 
-		for (VehicleBooking booking : bookings) {
+		for (VehicleBookingHdr booking : bookings) {
 
 			Optional<DispatchGateEntry> dispatchOpt = dispatchGateEntryRepository
-					.findByVehicleBookingHdrId(booking.getVehicleBookingId());
+					.findByVehicleBookingHdrId(booking.getVehicleBookingHdrId());
 
 			if (!dispatchOpt.isPresent()) {
 				continue;
@@ -241,15 +322,30 @@ public class DispatchGateEntryService {
 //				newEntry.setInTime(currTime);
 //				return dispatchGateEntryRepository.save(newEntry);
 				DispatchGateEntry gateEntry = dispatchGateEntryRepository
-						.findByVehicleBookingHdrId(entry.getVehicleBookingHdrId()).orElseGet(DispatchGateEntry::new);
+						.findByVehicleBookingHdrId(entry.getVehicleBookingHdrId()).orElseThrow(
+								() -> new RuntimeException(" no obj with this id:" + entry.getVehicleBookingHdrId()));
 
 				gateEntry.setVehicleBookingHdrId(entry.getVehicleBookingHdrId());
 				gateEntry.setInTime(currTime);
 				return dispatchGateEntryRepository.save(gateEntry);
 			} else if ("OutTime".equalsIgnoreCase(type)) {
 				DispatchGateEntry existingEntry = dispatchGateEntryRepository
-						.findByVehicleBookingHdrId(entry.getVehicleBookingHdrId())
-						.orElseThrow(() -> new RuntimeException("Please capture In Time first"));
+						.findByVehicleBookingHdrId(entry.getVehicleBookingHdrId()).orElseThrow(
+								() -> new RuntimeException("no obj with this id:" + entry.getVehicleBookingHdrId()));
+//				if (existingEntry.getVehicleBookingHdr().getVehicleBookingStatusId() == 7L) {
+//					throw new RuntimeException("Please capture Out Time after the GatePass Created");
+//
+//				}
+				if (existingEntry.getVehicleBookingHdr().getVehicleBookingStatusId() != 8L) {
+					throw new RuntimeException("Please capture Out Time after the Approve the GatePass");
+
+				}
+				if (!"Yes".equalsIgnoreCase(existingEntry.getIsGatePass())) {
+					throw new RuntimeException("Please capture Out Time after the GatePass is created");
+				}
+				if (existingEntry.getApprovedBy() == null) {
+					throw new RuntimeException("Please capture Out Time after approving the GatePass");
+				}
 
 				if (existingEntry.getInTime() == null) {
 					throw new RuntimeException("Please capture In Time first");
@@ -420,6 +516,203 @@ public class DispatchGateEntryService {
 		}
 
 		return result;
+	}
+	/////////////
+	///
+//
+//	public byte[] generateGatePassPdf(Long vehicleBookingHdrId, String jrxmlPath, String outputPdfPath)
+//			throws Exception {
+
+	public StreamingResponseBody generateGatePassPdf(Long vehicleBookingHdrId) throws JRException {
+		try {
+			VehicleBookingHdr vbHdr = vehicleBookingService.getbookingDetails(vehicleBookingHdrId);
+
+			DispatchGateEntry matchedGateEntry = getAllDispatchGateEntry().stream()
+					.filter(entry -> java.util.Objects.equals(entry.getVehicleBookingHdrId(), vehicleBookingHdrId))
+					.findFirst().orElse(null);
+
+			List<VehicleBookingDetails> vbDetails = vbHdr.getVehicleBookingDetails() != null
+					? vbHdr.getVehicleBookingDetails()
+					: java.util.Collections.emptyList();
+
+			java.util.Set<String> customerSet = new java.util.LinkedHashSet<>();
+			List<java.util.Map<String, Object>> bookedInvoiceRows = new ArrayList<>();
+			List<java.util.Map<String, Object>> dispatchOrderRows = new ArrayList<>();
+
+			BigDecimal totalInvoicedQty = BigDecimal.ZERO;
+
+			for (VehicleBookingDetails detail : vbDetails) {
+				DispatchOrderHdr doHdr = detail.getDispatchOrderHdr();
+
+				String custName = (doHdr != null && doHdr.getCustomerMaster() != null
+						&& doHdr.getCustomerMaster().getCustomerName() != null
+						&& !doHdr.getCustomerMaster().getCustomerName().trim().isEmpty())
+								? doHdr.getCustomerMaster().getCustomerName().trim()
+								: "-";
+
+				if (!"-".equals(custName)) {
+					customerSet.add(custName);
+				}
+
+				BigDecimal doInvoicedQty = BigDecimal.ZERO;
+				String hdrDeliveryAddress = "";
+				if (doHdr != null && doHdr.getCustomerMaster() != null) {
+					hdrDeliveryAddress = doHdr.getCustomerMaster().getCustomerAddress();
+				}
+
+				if (doHdr != null && doHdr.getDispatchOrderDetails() != null) {
+					for (DispatchOrderDetails det : doHdr.getDispatchOrderDetails()) {
+						BigDecimal rowQty = det.getInvoicedQty() != null ? det.getInvoicedQty()
+								: (det.getDispatchOrderLoadPosition() != null
+										&& det.getDispatchOrderLoadPosition().getDoQty() != null
+												? det.getDispatchOrderLoadPosition().getDoQty()
+												: BigDecimal.ZERO);
+
+						doInvoicedQty = doInvoicedQty.add(rowQty);
+
+						BigDecimal bundles = det.getNoOfBundles() != null ? det.getNoOfBundles() : BigDecimal.ZERO;
+						BigDecimal reels = det.getNoOfreels() != null ? det.getNoOfreels() : BigDecimal.ZERO;
+
+						String skuText = "No of Bundle: " + bundles.stripTrailingZeros().toPlainString()
+								+ "\nNo of Reels: " + reels.stripTrailingZeros().toPlainString() + "\nTotal Qty: "
+								+ rowQty.setScale(3, java.math.RoundingMode.HALF_UP).toPlainString();
+
+						java.util.Map<String, Object> dRow = new HashMap<>();
+						dRow.put("orderId", det.getOrderId() != null ? det.getOrderId() : "-");
+						dRow.put("product", det.getProductQuality() != null ? det.getProductQuality() : "-");
+						dRow.put("gsm", det.getGsm() != null ? String.valueOf(det.getGsm()) : "-");
+						dRow.put("customer", custName);
+						dRow.put("skuDetails", skuText);
+						dRow.put("deliveryAddress", hdrDeliveryAddress);
+						dispatchOrderRows.add(dRow);
+					}
+				}
+
+				totalInvoicedQty = totalInvoicedQty.add(doInvoicedQty);
+
+				String invoiceNo = (doHdr != null && doHdr.getInvoiceNo() != null
+						&& !doHdr.getInvoiceNo().trim().isEmpty()) ? doHdr.getInvoiceNo().trim() : "-";
+
+				String invoiceDate = "";
+//					(doHdr != null && doHdr.getInvoiceDate() != null) ? doHdr.getInvoiceDate().toString()
+//					: ((doHdr != null && doHdr.getDispatchDate() != null) ? doHdr.getDispatchDate().toString()
+//							: (detail.getDispatchDate() != null ? detail.getDispatchDate().toString() : "-"));
+
+				java.util.Map<String, Object> invRow = new HashMap<>();
+				invRow.put("customer", custName);
+				invRow.put("invoiceNo", invoiceNo);
+				invRow.put("invoiceDate", invoiceDate);
+				invRow.put("invoicedQty", doInvoicedQty.setScale(3, java.math.RoundingMode.HALF_UP).toPlainString());
+				bookedInvoiceRows.add(invRow);
+			}
+
+			BigDecimal netWeightKg = BigDecimal.ZERO;
+			if (matchedGateEntry != null) {
+				if (matchedGateEntry.getFullLoadWeight() != null && matchedGateEntry.getEmptyWeight() != null) {
+					Map<String, Object> wReq = new HashMap<>();
+					wReq.put("vehicleBookingHdrId", vehicleBookingHdrId);
+					wReq.put("weighmentDate", matchedGateEntry.getWeighmentDate());
+					wReq.put("weighmentNo", matchedGateEntry.getWeighmentNo());
+					wReq.put("emptyWeight", matchedGateEntry.getEmptyWeight());
+					wReq.put("fullLoadWeight", matchedGateEntry.getFullLoadWeight());
+					Map<String, Object> wRes = saveWeighment(wReq);
+					netWeightKg = wRes.get("netWeight") != null ? new BigDecimal(wRes.get("netWeight").toString())
+							: matchedGateEntry.getFullLoadWeight().subtract(matchedGateEntry.getEmptyWeight());
+				}
+			}
+
+			BigDecimal netWtMt = netWeightKg.divide(BigDecimal.valueOf(1000), 6, java.math.RoundingMode.HALF_UP);
+			BigDecimal diffWt = netWtMt.subtract(totalInvoicedQty).abs();
+
+			BigDecimal diffPct;
+			if (netWtMt.compareTo(BigDecimal.ZERO) > 0) {
+				diffPct = diffWt.multiply(BigDecimal.valueOf(100)).divide(netWtMt, 2, java.math.RoundingMode.HALF_UP);
+			} else if (totalInvoicedQty.compareTo(BigDecimal.ZERO) > 0) {
+				diffPct = BigDecimal.valueOf(100).setScale(2, java.math.RoundingMode.HALF_UP);
+			} else {
+				diffPct = BigDecimal.ZERO.setScale(2, java.math.RoundingMode.HALF_UP);
+			}
+
+			String vehicleNo = vbHdr.getVehicleNumber() != null ? vbHdr.getVehicleNumber() : "";
+			String bookingNo = vbHdr.getVehicleBookingNo() != null ? vbHdr.getVehicleBookingNo() : "-";
+			String bookingDate = vbHdr.getVehicleBookingDate() != null ? vbHdr.getVehicleBookingDate().toString()
+					: (vbHdr.getVehicleBookingDetails().get(0).getDispatchDate() != null
+							? vbHdr.getVehicleBookingDetails().get(0).getDispatchDate().toString()
+							: "-");
+			String transportName = vbHdr.getTransportName() != null ? vbHdr.getTransportName() : "-";
+			String vehicleType = (vbHdr.getVehicleTypeMaster() != null
+					&& vbHdr.getVehicleTypeMaster().getVehicleType() != null)
+							? vbHdr.getVehicleTypeMaster().getVehicleType()
+							: (vbHdr.getVehicleTypeMaster() != null ? vbHdr.getVehicleTypeMaster().getVehicleType()
+									: "-");
+			String customerSummary = customerSet.isEmpty() ? "-" : String.join(", ", customerSet);
+
+			Map<String, Object> params = new HashMap<>();
+			params.put("vehicleNoHeader", vehicleNo);
+			params.put("bookingNo", bookingNo);
+			params.put("bookingDate", bookingDate);
+			params.put("transport", transportName);
+			params.put("vehicleType", vehicleType);
+			params.put("vehicleNo", vehicleNo);
+			params.put("customer", customerSummary);
+
+			params.put("bookedInvoiceCount", bookedInvoiceRows.size());
+			params.put("dispatchOrderCount", dispatchOrderRows.size());
+
+			params.put("bookedInvoiceData",
+					new net.sf.jasperreports.engine.data.JRBeanCollectionDataSource(bookedInvoiceRows));
+			params.put("dispatchOrderData",
+					new net.sf.jasperreports.engine.data.JRBeanCollectionDataSource(dispatchOrderRows));
+
+			params.put("totalInvoicedQty",
+					totalInvoicedQty.setScale(3, java.math.RoundingMode.HALF_UP).toPlainString());
+			params.put("actualWeight", netWtMt.setScale(3, java.math.RoundingMode.HALF_UP).toPlainString() + " kg");
+			params.put("differenceText", diffWt.setScale(3, java.math.RoundingMode.HALF_UP).toPlainString() + " kg ("
+					+ diffPct.toPlainString() + "%)");
+
+//		net.sf.jasperreports.engine.JasperReport jasperReport;
+//		java.io.InputStream is = getClass().getClassLoader().getResourceAsStream(jrxmlPath);
+//		if (is != null) {
+//			try (java.io.InputStream stream = is) {
+//				jasperReport = net.sf.jasperreports.engine.JasperCompileManager.compileReport(stream);
+//			}
+//		} else {
+//			jasperReport = net.sf.jasperreports.engine.JasperCompileManager.compileReport(jrxmlPath);
+//		}
+//
+//		net.sf.jasperreports.engine.JasperPrint jasperPrint = net.sf.jasperreports.engine.JasperFillManager
+//				.fillReport(jasperReport, params, new net.sf.jasperreports.engine.JREmptyDataSource(1));
+//		byte[] pdfBytes = net.sf.jasperreports.engine.JasperExportManager.exportReportToPdf(jasperPrint);
+//
+//		if (outputPdfPath != null && !outputPdfPath.trim().isEmpty()) {
+//			java.nio.file.Path path = java.nio.file.Paths.get(outputPdfPath);
+//			if (path.getParent() != null) {
+//				java.nio.file.Files.createDirectories(path.getParent());
+//			}
+//			java.nio.file.Files.write(path, pdfBytes);
+//		}
+//
+//		return pdfBytes;
+			JasperReport report = JasperCompileManager
+					.compileReport(getClass().getResourceAsStream("/reports/gatePass.jrxml"));
+
+			JasperPrint jasperPrint = JasperFillManager.fillReport(report, params, new JREmptyDataSource());
+
+			ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+			JasperExportManager.exportReportToPdfStream(jasperPrint, byteArrayOutputStream);
+			byte[] pdfData = byteArrayOutputStream.toByteArray();
+
+			return outputStream -> outputStream.write(pdfData);
+		} catch (Exception e) {
+			e.printStackTrace();
+			Throwable root = e;
+			while (root.getCause() != null) {
+				root = root.getCause();
+			}
+
+			throw new RuntimeException("Error :" + root.getMessage(), e);
+
+		}
 	}
 
 }

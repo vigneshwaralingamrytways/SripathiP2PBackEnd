@@ -32,6 +32,7 @@ public class VehicleBookingHdr extends BaseEntity {
 	private String vehicleBookingNo;
 
 	private LocalDate vehicleBookingDate;
+	 private String unit;
 
 	private String transportName;
 

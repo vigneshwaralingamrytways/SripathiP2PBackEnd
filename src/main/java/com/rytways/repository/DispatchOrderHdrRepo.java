@@ -20,13 +20,9 @@ public interface DispatchOrderHdrRepo
 	@Query("SELECT d FROM DispatchOrderHdr d WHERE d.dispatchStatusId IN (:ids) ORDER BY d.dispatchOrderHdrId DESC")
 	List<DispatchOrderHdr> findAllByStatusDesc(@Param("ids") List<Long> ids);
 
-	
-	
 	@Query("SELECT d FROM DispatchOrderHdr d WHERE d.dispatchStatusId IN (4) AND d.isDetailSaved = 'Yes'"
 			+ " AND d.isVehicleBooked = 'Yes' AND d.isInvoiced = 'No' AND d.isLoaded ='No'  ORDER BY d.dispatchOrderHdrId DESC")
 	List<DispatchOrderHdr> findAllForDoInvoiceDesc();
-	
-	
 
 	@Query("SELECT d FROM DispatchOrderHdr d  where d.dispatchStatusId != 6 AND d.isInvoiced='No' ORDER BY d.dispatchOrderHdrId DESC")
 	List<DispatchOrderHdr> findAllForDoOrdersDesc();
@@ -42,4 +38,10 @@ public interface DispatchOrderHdrRepo
 			+ "JOIN det.dispatchOrderLoadPosition lp " + "WHERE d.isVehicleBooked = 'No' "
 			+ "AND d.dispatchStatus.dispatchStatusId = 1 " + "AND lp.doQty > 0 " + "ORDER BY d.dispatchOrderHdrId DESC")
 	List<DispatchOrderHdr> findAllByIsVehicleBookedDesc();
+
+	@Query("SELECT DISTINCT d FROM DispatchOrderHdr d " + "JOIN d.dispatchOrderDetails det "
+			+ "JOIN det.dispatchOrderLoadPosition lp " + "WHERE d.isVehicleBooked = 'No' "
+			+ "AND d.dispatchStatus.dispatchStatusId = 1 " + "AND lp.doQty > 0 " + "AND d.unit IN (:units) "
+			+ "ORDER BY d.dispatchOrderHdrId DESC")
+	List<DispatchOrderHdr> findAllByIsVehicleBookedAndUnitsDesc(@Param("units") List<String> units);
 }
