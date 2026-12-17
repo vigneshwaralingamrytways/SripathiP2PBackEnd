@@ -145,9 +145,11 @@ public class DispatchGateEntryService {
 //		return dispatchGateEntryRepository.save(entry);
 		DispatchGateEntry existing = dispatchGateEntryRepository
 				.findByVehicleBookingHdrId(entry.getVehicleBookingHdrId()).orElse(new DispatchGateEntry());
+		VehicleBookingHdr vehBook = vehicleBookingHdrRepo.findById(entry.getVehicleBookingHdrId()).orElseThrow(
+				() -> new RuntimeException("There is no vehBook with this id:" + entry.getVehicleBookingHdrId()));
 
 		existing.setVehicleBookingHdrId(entry.getVehicleBookingHdrId());
-
+		existing.setVehicleNumber(vehBook.getVehicleNumber());
 		existing.setDrivingLicense(entry.getDrivingLicense());
 		existing.setVehicleFitnessCertificate(entry.getVehicleFitnessCertificate());
 		existing.setVehicleFitnessExpiryDate(entry.getVehicleFitnessExpiryDate());
@@ -165,6 +167,27 @@ public class DispatchGateEntryService {
 		return dispatchGateEntryRepository.findById(id);
 	}
 
+	public DispatchGateEntry getFitnessCheck(DispatchGateEntry entry) {
+		if (entry == null || entry.getVehicleNumber() == null || entry.getVehicleNumber().trim().isEmpty()) {
+			return entry;
+		}
+
+		Optional<DispatchGateEntry> latestOpt = dispatchGateEntryRepository
+				.findTopByVehicleNumberOrderByDispatchGateEntryIdDesc(entry.getVehicleNumber().trim());
+
+		if (latestOpt.isPresent()) {
+			DispatchGateEntry latest = latestOpt.get();
+			entry.setDrivingLicense(latest.getDrivingLicense());
+			entry.setVehicleFitnessCertificate(latest.getVehicleFitnessCertificate());
+			entry.setVehicleFitnessExpiryDate(latest.getVehicleFitnessExpiryDate());
+			entry.setInsurance(latest.getInsurance());
+			entry.setInsuranceExpiryDate(latest.getInsuranceExpiryDate());
+			entry.setPollutionCertificate(latest.getPollutionCertificate());
+			entry.setPollutionExpiryDate(latest.getPollutionExpiryDate());
+		}
+
+		return entry;
+	}
 //	public DispatchGateEntry getFitnessCheck(DispatchGateEntry entry) {
 ////		Optional<VehicleBooking> vehicleBookingOpt = vehicleBookingRepo
 ////				.findByVehicleBookingNo(entry.getVehicleBookingNo());
@@ -197,55 +220,57 @@ public class DispatchGateEntryService {
 //		return entry;
 //
 //	}
-	public DispatchGateEntry getFitnessCheck(DispatchGateEntry entry) {
 
-		List<VehicleBookingHdr> bookings = vehicleBookingHdrRepo
-				.findAllByVehicleNumberOrderByVehicleBookingHdrIdDesc(entry.getVehicleNumber());
-
-		for (VehicleBookingHdr booking : bookings) {
-
-			Optional<DispatchGateEntry> dispatchOpt = dispatchGateEntryRepository
-					.findByVehicleBookingHdrId(booking.getVehicleBookingHdrId());
-
-			if (!dispatchOpt.isPresent()) {
-				continue;
-			}
-
-			DispatchGateEntry data = dispatchOpt.get();
-
-			if (entry.getDrivingLicense() == null && data.getDrivingLicense() != null) {
-				entry.setDrivingLicense(data.getDrivingLicense());
-			}
-
-			if (entry.getVehicleFitnessCertificate() == null && data.getVehicleFitnessCertificate() != null) {
-				entry.setVehicleFitnessCertificate(data.getVehicleFitnessCertificate());
-			}
-
-			if (entry.getVehicleFitnessExpiryDate() == null && data.getVehicleFitnessExpiryDate() != null) {
-				entry.setVehicleFitnessExpiryDate(data.getVehicleFitnessExpiryDate());
-			}
-
-			if (entry.getInsurance() == null && data.getInsurance() != null) {
-				entry.setInsurance(data.getInsurance());
-			}
-
-			if (entry.getInsuranceExpiryDate() == null && data.getInsuranceExpiryDate() != null) {
-				entry.setInsuranceExpiryDate(data.getInsuranceExpiryDate());
-			}
-
-			if (entry.getPollutionCertificate() == null && data.getPollutionCertificate() != null) {
-				entry.setPollutionCertificate(data.getPollutionCertificate());
-			}
-
-			if (entry.getPollutionExpiryDate() == null && data.getPollutionExpiryDate() != null) {
-				entry.setPollutionExpiryDate(data.getPollutionExpiryDate());
-			}
-		}
-
-		return entry;
-	}
-
+//	public DispatchGateEntry getFitnessCheck(DispatchGateEntry entry) {
 //
+//		List<VehicleBookingHdr> bookings = vehicleBookingHdrRepo
+//				.findAllByVehicleNumberOrderByVehicleBookingHdrIdDesc(entry.getVehicleNumber());
+//
+//		for (VehicleBookingHdr booking : bookings) {
+//
+//			Optional<DispatchGateEntry> dispatchOpt = dispatchGateEntryRepository
+//					.findByVehicleBookingHdrId(booking.getVehicleBookingHdrId());
+//
+//			if (!dispatchOpt.isPresent()) {
+//				continue;
+//			}
+//
+//			DispatchGateEntry data = dispatchOpt.get();
+//
+//			if (entry.getDrivingLicense() == null && data.getDrivingLicense() != null) {
+//				entry.setDrivingLicense(data.getDrivingLicense());
+//			}
+//
+//			if (entry.getVehicleFitnessCertificate() == null && data.getVehicleFitnessCertificate() != null) {
+//				entry.setVehicleFitnessCertificate(data.getVehicleFitnessCertificate());
+//			}
+//
+//			if (entry.getVehicleFitnessExpiryDate() == null && data.getVehicleFitnessExpiryDate() != null) {
+//				entry.setVehicleFitnessExpiryDate(data.getVehicleFitnessExpiryDate());
+//			}
+//
+//			if (entry.getInsurance() == null && data.getInsurance() != null) {
+//				entry.setInsurance(data.getInsurance());
+//			}
+//
+//			if (entry.getInsuranceExpiryDate() == null && data.getInsuranceExpiryDate() != null) {
+//				entry.setInsuranceExpiryDate(data.getInsuranceExpiryDate());
+//			}
+//
+//			if (entry.getPollutionCertificate() == null && data.getPollutionCertificate() != null) {
+//				entry.setPollutionCertificate(data.getPollutionCertificate());
+//			}
+//
+//			if (entry.getPollutionExpiryDate() == null && data.getPollutionExpiryDate() != null) {
+//				entry.setPollutionExpiryDate(data.getPollutionExpiryDate());
+//			}
+//		}
+//
+//		return entry;
+//	}
+//
+//
+
 //	public DispatchGateEntry updateDateAndTime(DispatchGateEntry entry) {
 //
 //		try {
@@ -321,11 +346,22 @@ public class DispatchGateEntryService {
 //				newEntry.setVehicleBookingHdrId(entry.getVehicleBookingHdrId());
 //				newEntry.setInTime(currTime);
 //				return dispatchGateEntryRepository.save(newEntry);
-				DispatchGateEntry gateEntry = dispatchGateEntryRepository
-						.findByVehicleBookingHdrId(entry.getVehicleBookingHdrId()).orElseThrow(
-								() -> new RuntimeException(" no obj with this id:" + entry.getVehicleBookingHdrId()));
 
-				gateEntry.setVehicleBookingHdrId(entry.getVehicleBookingHdrId());
+//				DispatchGateEntry gateEntry = dispatchGateEntryRepository
+//						.findByVehicleBookingHdrId(entry.getVehicleBookingHdrId()).orElseThrow(
+//								() -> new RuntimeException(" no obj with this id:" + entry.getVehicleBookingHdrId()));
+//
+//				gateEntry.setVehicleBookingHdrId(entry.getVehicleBookingHdrId());
+//				gateEntry.setInTime(currTime);
+//				return dispatchGateEntryRepository.save(gateEntry);
+
+				DispatchGateEntry gateEntry = dispatchGateEntryRepository
+						.findByVehicleBookingHdrId(entry.getVehicleBookingHdrId()).orElseGet(() -> {
+							DispatchGateEntry newEntry = new DispatchGateEntry();
+							newEntry.setVehicleBookingHdrId(entry.getVehicleBookingHdrId());
+							return newEntry;
+						});
+
 				gateEntry.setInTime(currTime);
 				return dispatchGateEntryRepository.save(gateEntry);
 			} else if ("OutTime".equalsIgnoreCase(type)) {

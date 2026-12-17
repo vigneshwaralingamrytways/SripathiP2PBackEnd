@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.rytways.model.VehicleBookingHdr; 
+import com.rytways.model.VehicleBookingHdr;
 
 @Repository
 public interface VehicleBookingHdrRepo extends JpaRepository<VehicleBookingHdr, Long> {
@@ -19,8 +19,16 @@ public interface VehicleBookingHdrRepo extends JpaRepository<VehicleBookingHdr, 
 	Optional<VehicleBookingHdr> findByIdWithDetails(@Param("id") Long id);
 
 	@Query("SELECT v FROM VehicleBookingHdr v "
-			+ "WHERE  v.vehicleBookingHdrId = :id AND  v.vehicleBookingStatusId  in ( 6 ) ")
+			+ "WHERE  v.vehicleBookingHdrId = :id AND  v.vehicleBookingStatusId  in ( 9 ) ") // 6to 9 chnaged
 	Optional<VehicleBookingHdr> getVehicleBookingHdrForLoad(@Param("id") Long id);
+
+	@Query("SELECT v FROM VehicleBookingHdr v "
+			+ "WHERE  v.vehicleBookingHdrId = :id AND  v.vehicleBookingStatusId  in ( 4 ) ") // 6to 9 chnaged
+	Optional<VehicleBookingHdr> getVehicleBookingHdrForLoaded(@Param("id") Long id);
+	
+//	@Query("SELECT DISTINCT v FROM VehicleBookingHdr v " + "JOIN v.vehicleBookingDetails d "
+//			+ "JOIN d.dispatchOrderHdr doh " + "WHERE v.vehicleBookingHdrId = :id " + "AND doh.dispatchStatusId = 7")
+//	Optional<VehicleBookingHdr> getVehicleBookingHdrForLoad(@Param("id") Long id);
 
 //	@Query("SELECT DISTINCT v FROM VehicleBookingHdr v " + "JOIN v.vehicleBookingDetails vbd "
 //			+ "JOIN vbd.dispatchOrderHdr d " + "WHERE d.isDetailSaved = 'Yes' " + "AND d.isInvoiced = 'Yes' "
@@ -34,26 +42,18 @@ public interface VehicleBookingHdrRepo extends JpaRepository<VehicleBookingHdr, 
 //			+ "AND (dod.isLoaded = 'No' OR dod.isLoaded IS NULL)")
 //	List<VehicleBookingHdr> getVehicleBookingHdrUnLoaded();
 
-	@Query("SELECT DISTINCT v FROM VehicleBookingHdr v "
-			+ "JOIN v.vehicleBookingDetails vbd "
-			+ "JOIN vbd.dispatchOrderHdr d "
-			+ "WHERE d.isDetailSaved = 'Yes' "
-			+ "AND d.isInvoiced = 'Yes' "
-			+ "AND d.isLoaded = 'No' "
-			+ "AND d.isVehicleBooked = 'Yes' "
-			+ "AND d.dispatchStatusId = 5 "
-			+ "AND EXISTS ("
-			+ "    SELECT 1 FROM VehicleBookingDetails vbd2 "
-			+ "    JOIN vbd2.dispatchOrderHdr d2 "
+	@Query("SELECT DISTINCT v FROM VehicleBookingHdr v " + "JOIN v.vehicleBookingDetails vbd "
+			+ "JOIN vbd.dispatchOrderHdr d " + "WHERE d.isDetailSaved = 'Yes' " + "AND d.isInvoiced = 'No' "// Yes to no
+			+ "AND d.isLoaded = 'No' " + "AND d.isVehicleBooked = 'Yes' " + "AND d.dispatchStatusId = 7 "// 5 to7
+			+ "AND EXISTS (" + "    SELECT 1 FROM VehicleBookingDetails vbd2 " + "    JOIN vbd2.dispatchOrderHdr d2 "
 			+ "    JOIN d2.dispatchOrderDetails dod2 "
 			+ "    WHERE vbd2.vehicleBookingHdr.vehicleBookingHdrId = v.vehicleBookingHdrId "
-			+ "    AND dod2.isLoaded = 'No'"
-			+ ")")
+			+ "    AND dod2.isLoaded = 'No'" + ")")
 	List<VehicleBookingHdr> getVehicleBookingHdrUnLoaded();
 
 	@Query("SELECT DISTINCT v FROM VehicleBookingHdr v " + "JOIN v.vehicleBookingDetails vbd "
-			+ "JOIN vbd.dispatchOrderHdr d " + "WHERE d.isDetailSaved = 'Yes' " + "AND d.isInvoiced = 'Yes' "
-			+ "AND d.isLoaded = 'Yes' " + "AND d.isVehicleBooked = 'Yes' " + "AND d.dispatchStatusId = 6")
+			+ "JOIN vbd.dispatchOrderHdr d " + "WHERE d.isDetailSaved = 'Yes'  " + "AND d.isLoaded = 'Yes' "
+			+ "AND d.isVehicleBooked = 'Yes' " + "AND d.dispatchStatusId = 6 AND v.vehicleBookingStatusId = 4 ")
 	List<VehicleBookingHdr> getVehicleBookingHdrLoaded();
 
 	@Modifying

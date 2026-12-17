@@ -40,6 +40,8 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
@@ -86,6 +88,7 @@ import com.rytways.model.RequestDiscountProduct;
 import com.rytways.model.RfqDetail;
 import com.rytways.model.RfqHdr;
 import com.rytways.model.UnitMaster;
+import com.rytways.model.Users;
 import com.rytways.model.VehicleBookingDetails;
 import com.rytways.model.VoucherTypeMaster;
 import com.rytways.repository.ApprovalProcessRepo;
@@ -120,6 +123,7 @@ import com.rytways.repository.RequestDiscountHdrRepo;
 import com.rytways.repository.RequestDiscountProductRepo;
 import com.rytways.repository.SequenceNoForInvoiceRepo;
 import com.rytways.repository.UnitRepository;
+import com.rytways.repository.UserRepository;
 import com.rytways.repository.VehicleBookingDetailsRepo;
 import com.rytways.repository.VehicleBookingHdrRepo;
 import com.rytways.repository.VoucherTypeMasterRepo;
@@ -221,6 +225,9 @@ public class InvoiceDetailService {
 
 	@Autowired
 	private ProductUnitGroupMasterRepo productUnitGroupMasterRepo;
+
+	@Autowired
+	private UserRepository userRepository;
 
 	@Autowired
 	private CfsInvoiceDetailRepo cfsInvoiceDetailRepo;
@@ -2538,7 +2545,25 @@ public class InvoiceDetailService {
 		if (customerIds == null) {
 			return dtos;
 		}
-		List<Object[]> arrObject = coDetailRepo.findByCoHdrsByCustomerForDOCustomerId(customerIds);
+		User currentUser = SecurityUtils.getCurrentUser();
+
+		String username = currentUser.getUsername();
+
+		Optional<Users> userOptional = userRepository.findByUserName(username);
+
+		Users approvedUser = null;
+
+		if (userOptional.isPresent()) {
+			approvedUser = userOptional.get();
+		} else {
+			throw new UsernameNotFoundException("User Not Found");
+		}
+		String unitsStr=approvedUser.getMachineName();
+		List<String> unitList = Arrays.stream(unitsStr.split(","))
+				.map(String::trim)
+				.filter(s -> !s.isEmpty())
+				.collect(Collectors.toList());
+		List<Object[]> arrObject = coDetailRepo.findByCoHdrsByCustomerForDOCustomerId(customerIds,unitList);
 
 		for (Object[] arr : arrObject) {
 			String quality = arr[0] != null ? arr[0].toString() : null;

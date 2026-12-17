@@ -20,8 +20,8 @@ public interface DispatchOrderHdrRepo
 	@Query("SELECT d FROM DispatchOrderHdr d WHERE d.dispatchStatusId IN (:ids) ORDER BY d.dispatchOrderHdrId DESC")
 	List<DispatchOrderHdr> findAllByStatusDesc(@Param("ids") List<Long> ids);
 
-	@Query("SELECT d FROM DispatchOrderHdr d WHERE d.dispatchStatusId IN (4) AND d.isDetailSaved = 'Yes'"
-			+ " AND d.isVehicleBooked = 'Yes' AND d.isInvoiced = 'No' AND d.isLoaded ='No'  ORDER BY d.dispatchOrderHdrId DESC")
+	@Query("SELECT d FROM DispatchOrderHdr d WHERE d.dispatchStatusId IN (6) AND d.isDetailSaved = 'Yes'"
+			+ " AND d.isVehicleBooked = 'Yes' AND d.isInvoiced = 'No' AND d.isLoaded ='Yes'  ORDER BY d.dispatchOrderHdrId DESC")
 	List<DispatchOrderHdr> findAllForDoInvoiceDesc();
 
 	@Query("SELECT d FROM DispatchOrderHdr d  where d.dispatchStatusId != 6 AND d.isInvoiced='No' ORDER BY d.dispatchOrderHdrId DESC")

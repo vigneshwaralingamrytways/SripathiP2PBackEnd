@@ -13,4 +13,6 @@ public interface DispatchGateEntryRepository
 
 	Optional<DispatchGateEntry> findByVehicleBookingHdrId(Long vehicleBookingId);
 
+	Optional<DispatchGateEntry> findTopByVehicleNumberOrderByDispatchGateEntryIdDesc(String trim);
+
 }

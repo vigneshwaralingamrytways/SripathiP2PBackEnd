@@ -100,6 +100,12 @@ public class DispatchOrderHdrController {
 		return ResponseEntity.ok(updated);
 	}
 
+	@PostMapping("/sentForLoad")
+	public ResponseEntity<DispatchOrderHdr> sentForLoad(@RequestBody DispatchOrderHdr DispatchOrderHdr) {
+		DispatchOrderHdr updated = dispatchOrderHdrService.sentForLoad(DispatchOrderHdr.getDispatchOrderHdrId());
+		return ResponseEntity.ok(updated);
+	}
+
 	@PostMapping("/searchDispatchOrderHdr")
 	public ResponseEntity<List<DispatchOrderHdr>> searchDispatchOrderDetails(@RequestBody DispatchOrderHdr ord) {
 

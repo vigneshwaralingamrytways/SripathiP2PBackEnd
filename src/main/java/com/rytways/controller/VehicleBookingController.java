@@ -120,6 +120,11 @@ public class VehicleBookingController {
 		return vehicleBookingService.getBookedDispatchDetailsByBookingId(vehicleBookingHdrId);
 	}
 
+	@GetMapping("/getBookedDispatchDetailsForLoaded/{vehicleBookingHdrId}")
+	public List<BookedDispatchDetailDTO> getBookedDispatchDetailsForLoaded(@PathVariable Long vehicleBookingHdrId) {
+		return vehicleBookingService.getBookedDispatchDetailsForLoadedByBookingId(vehicleBookingHdrId);
+	}
+
 	@GetMapping("/getEditDispatchOrders/{vehicleBookingHdrId}")
 	public List<DispatchOrderHdr> getEditDispatchOrders(@PathVariable Long vehicleBookingHdrId) {
 		return vehicleBookingService.getEditDispatchOrdersByBookingId(vehicleBookingHdrId);

@@ -556,11 +556,21 @@ public interface CoDetailRepo extends JpaRepository<CoDetail, Long>, JpaSpecific
 //			+ "GROUP BY d.product_quality, d.gsm, d.sizea, d.sizeb, h.order_id ,h.po_number, " + "      d.cc_date, "
 //			+ "       c.customer_name , h.purchase_date , d.row_id ", nativeQuery = true)
 //	List<Object[]> findByCoHdrsByCustomerForDOCustomerId(@Param("customerId") Long customerId);
+
 	@Query(value = "SELECT " + "d.product_quality, d.gsm, d.sizea, d.sizeb, d.quantity, d.std_price, "
 			+ "h.order_id, h.po_number, d.cc_date, c.customer_name, h.purchase_date, d.row_id, d.balance_qty "
 			+ "FROM co_detail d " + "JOIN co_hdr h ON d.co_hdr_id = h.row_id "
 			+ "JOIN customer_master c ON h.customer = c.id " + "WHERE h.customer IN (:customerId) "
 			+ "AND d.status = 'Open' AND d.is_dispatched = 'No' AND d.balance_qty > 0", nativeQuery = true)
 	List<Object[]> findByCoHdrsByCustomerForDOCustomerId(@Param("customerId") Long customerId);
+
+	@Query(value = "SELECT " + "d.product_quality, d.gsm, d.sizea, d.sizeb, d.quantity, d.std_price, "
+			+ "h.order_id, h.po_number, d.cc_date, c.customer_name, h.purchase_date, d.row_id, d.balance_qty "
+			+ "FROM co_detail d " + "JOIN co_hdr h ON d.co_hdr_id = h.row_id "
+			+ "JOIN customer_master c ON h.customer = c.id " + "WHERE h.customer IN (:customerId) "
+			+ "AND d.unit IN (:units) "
+			+ "AND d.status = 'Open' AND d.is_dispatched = 'No' AND d.balance_qty > 0", nativeQuery = true)
+	List<Object[]> findByCoHdrsByCustomerForDOCustomerId(@Param("customerId") Long customerId,
+			@Param("units") List<String> units);
 
 }

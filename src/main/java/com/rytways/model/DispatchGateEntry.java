@@ -38,8 +38,7 @@ public class DispatchGateEntry {
 	private LocalDateTime outTime;
 	private Long approvedBy;
 	private LocalDateTime approvedOn;
-	
-	
+
 	// outTime-InTime
 	@Convert(converter = DurationToSecondsConverter.class)
 	private Duration dispatchedTime;
@@ -56,14 +55,16 @@ public class DispatchGateEntry {
 	private LocalDate weighmentDate;
 	private String weighmentNo;
 	private BigDecimal emptyWeight;// (kg)
-	private BigDecimal fullLoadWeight;
-	private String isGatePass="No";//if gate pas  yes then then only alowew the out time
+	private BigDecimal fullLoadWeight;// kg
+	private String isGatePass = "No";// if gate pas yes then then only alowew the out time
+
+	private String vehicleNumber;
+	
 	@Transient
 	private String typeOfTime;
 	@Transient
 	private String vehicleBookingNo;
-	@Transient
-	private String vehicleNumber;
+
 	@Transient
 	private LocalDate gateEntryDate;
 	@Transient

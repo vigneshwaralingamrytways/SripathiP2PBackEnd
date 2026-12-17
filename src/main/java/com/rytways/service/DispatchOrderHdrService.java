@@ -18,10 +18,14 @@ import com.rytways.model.CoDetail;
 import com.rytways.model.DispatchOrderDetails;
 import com.rytways.model.DispatchOrderHdr;
 import com.rytways.model.DispatchOrderLoadPosition;
+import com.rytways.model.VehicleBookingDetails;
+import com.rytways.model.VehicleBookingHdr;
 import com.rytways.repository.CoDetailRepo;
 import com.rytways.repository.DispatchOrderDetailsRepo;
 import com.rytways.repository.DispatchOrderHdrRepo;
 import com.rytways.repository.DispatchOrderLoadPositionRepo;
+import com.rytways.repository.VehicleBookingDetailsRepo;
+import com.rytways.repository.VehicleBookingHdrRepo;
 import com.rytways.specifications.CoDetailSpecification;
 import com.rytways.specifications.DispatchOrderDetailsSpecification;
 import com.rytways.specifications.DispatchOrderHdrSpecification;
@@ -33,6 +37,10 @@ public class DispatchOrderHdrService {
 	private DispatchOrderHdrRepo dispatchOrderHdrRepo;
 	@Autowired
 	private CoDetailRepo coDetailRepo;
+	@Autowired
+	private VehicleBookingHdrRepo vehicleBookingHdrRepo;
+	@Autowired
+	private VehicleBookingDetailsRepo vehicleBookingDetailsRepo;
 	@Autowired
 	private DispatchOrderLoadPositionRepo dispatchOrderLoadPositionRepo;
 
@@ -94,6 +102,54 @@ public class DispatchOrderHdrService {
 		List<String> unitList = Arrays.stream(units.split(",")).map(String::trim).filter(s -> !s.isEmpty())
 				.collect(Collectors.toList());
 		return dispatchOrderHdrRepo.findAllByIsVehicleBookedDesc();
+	}
+
+	@Transactional
+	public DispatchOrderHdr sentForLoad(Long dispatchOrderHdrId) {
+		try {
+			DispatchOrderHdr dispatchOrderHdr = dispatchOrderHdrRepo.findById(dispatchOrderHdrId).orElseThrow(
+					() -> new RuntimeException("no dispatch order hdr found with this id" + dispatchOrderHdrId));
+			dispatchOrderHdr.setDispatchStatusId(7L);
+			dispatchOrderHdr.setIsDetailSaved("Yes");
+			dispatchOrderHdr.setIsInvoiced("No");
+			dispatchOrderHdr.setIsLoaded("No");
+			dispatchOrderHdr.setIsVehicleBooked("Yes");
+			List<DispatchOrderDetails> dispatchDetails = dispatchOrderHdr.getDispatchOrderDetails();
+			for (DispatchOrderDetails dispatchDetail : dispatchDetails) {
+				dispatchDetail.setIsLoaded("No");
+			}
+			dispatchOrderDetailsRepo.saveAll(dispatchDetails);
+			DispatchOrderHdr res = dispatchOrderHdrRepo.save(dispatchOrderHdr);
+			Long vehicleBookingHdrId = vehicleBookingDetailsRepo
+					.findVehicleBookingHdrIdByDispatchOrderHdrId(dispatchOrderHdrId)
+					.orElseThrow(() -> new RuntimeException(
+							"No VehicleBooking found for dispatchOrderHdrId: " + dispatchOrderHdrId));
+			List<VehicleBookingDetails> details = vehicleBookingDetailsRepo
+					.findByVehicleBookingHdrId(vehicleBookingHdrId);
+
+			boolean allStatusSeven = details.stream()
+					.filter(d -> d.getDispatchOrderHdrId() != null || d.getDispatchOrderHdr() != null).allMatch(d -> {
+						DispatchOrderHdr doHdr = d.getDispatchOrderHdr();
+						Long statusId = doHdr != null ? doHdr.getDispatchStatusId() : null;
+						return Long.valueOf(7L).equals(statusId);
+					});
+			if (allStatusSeven) {
+				VehicleBookingHdr vehBook = vehicleBookingHdrRepo.findById(vehicleBookingHdrId).orElseThrow(
+						() -> new RuntimeException(" there is no Vehicle Booking with this id:" + vehicleBookingHdrId));
+				vehBook.setVehicleBookingStatusId(9L);
+				vehicleBookingHdrRepo.save(vehBook);
+			}
+			return res;
+		} catch (Exception e) {
+			e.printStackTrace();
+			Throwable root = e;
+			while (root.getCause() != null) {
+				root = root.getCause();
+			}
+
+			throw new RuntimeException("Error :" + root.getMessage(), e);
+
+		}
 	}
 
 	public DispatchOrderHdr deleteDispatch(Long dispatchOrderHdrId) {

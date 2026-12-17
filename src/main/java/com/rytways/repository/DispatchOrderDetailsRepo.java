@@ -1,5 +1,6 @@
 package com.rytways.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,5 +13,7 @@ import com.rytways.model.DispatchOrderHdr;
 public interface DispatchOrderDetailsRepo
 		extends JpaRepository<DispatchOrderDetails, Long>, JpaSpecificationExecutor<DispatchOrderDetails> {
 	Optional<DispatchOrderDetails> findByCoDetailsId(Long coDetilsId);
+
+	List<DispatchOrderDetails> findByDispatchOrderHdrId(Long dispatchOrderHdrId);
 
 }

@@ -27,9 +27,7 @@ import com.rytways.repository.VehicleBookingRepo;
 public class VehicleBookingService {
 	@Autowired
 	private SequenceNoForVehicleBookingRepo sequenceNoForVehicleBookingRepo;
-	@Autowired
-	private VehicleBookingRepo VehicleBookingRepo;
-	@Autowired
+	 	@Autowired
 	private VehicleBookingHdrRepo vehicleBookingHdrRepo;
 
 	@Autowired
@@ -458,7 +456,87 @@ public class VehicleBookingService {
 	public List<BookedDispatchDetailDTO> getBookedDispatchDetailsByBookingId(Long vehicleBookingHdrId) {
 		try {
 			VehicleBookingHdr bookingHdr = vehicleBookingHdrRepo.getVehicleBookingHdrForLoad(vehicleBookingHdrId)
-					.orElseThrow(() -> new RuntimeException("VehicleBookingHdr not found: " + vehicleBookingHdrId));
+					.orElseThrow(() -> new RuntimeException("VehicleBookingHdr not found for Load: " + vehicleBookingHdrId));
+
+			List<BookedDispatchDetailDTO> list = new ArrayList<>();
+			if (bookingHdr.getVehicleBookingDetails() == null) {
+				return list;
+			}
+
+			for (VehicleBookingDetails vbd : bookingHdr.getVehicleBookingDetails()) {
+				DispatchOrderHdr doHdr = vbd.getDispatchOrderHdr();
+				if (doHdr == null && vbd.getDispatchOrderHdrId() != null) {
+					doHdr = dispatchOrderHdrRepo.findById(vbd.getDispatchOrderHdrId()).orElse(null);
+				}
+				if (doHdr == null || doHdr.getDispatchOrderDetails() == null) {
+					continue;
+				}
+
+				String custName = doHdr.getCustomerMaster() != null ? doHdr.getCustomerMaster().getCustomerName() : "";
+
+				for (DispatchOrderDetails det : doHdr.getDispatchOrderDetails()) {
+					if ("Yes".equalsIgnoreCase(det.getIsLoaded())) {
+						continue;
+					}
+					BookedDispatchDetailDTO dto = new BookedDispatchDetailDTO();
+					dto.setDispatchOrderDetailsId(det.getDispatchOrderDetailsId());
+					dto.setDispatchOrderHdrId(doHdr.getDispatchOrderHdrId());
+					dto.setDispatchNo(doHdr.getDispatchNo() != null ? doHdr.getDispatchNo() : "");
+					dto.setDispatchDate(doHdr.getDispatchDate() != null ? doHdr.getDispatchDate() : null);
+					dto.setCustomer(custName);
+					dto.setPoNumber(det.getPoNumber());
+					dto.setOrderId(det.getOrderId());
+
+					BigDecimal ordQty = det.getQuantity() != null ? det.getQuantity() : BigDecimal.ZERO;
+					dto.setOrderQty(ordQty);
+
+					String prodName = det.getProductQuality() != null ? det.getProductQuality()
+							: (det.getProduct() != null ? det.getProduct().getQuality() : "");
+					dto.setProduct(prodName);
+
+					dto.setGsm(det.getGsm());
+					dto.setSize(det.getSize());
+					dto.setSizeA(det.getSizeA());
+					dto.setSizeB(det.getSizeB());
+
+					BigDecimal bQty = BigDecimal.ZERO;
+					BigDecimal mQty = BigDecimal.ZERO;
+					BigDecimal fQty = BigDecimal.ZERO;
+					if (det.getDispatchOrderLoadPosition() != null) {
+						bQty = det.getDispatchOrderLoadPosition().getBackQty() != null
+								? det.getDispatchOrderLoadPosition().getBackQty()
+								: BigDecimal.ZERO;
+						mQty = det.getDispatchOrderLoadPosition().getMiddleQty() != null
+								? det.getDispatchOrderLoadPosition().getMiddleQty()
+								: BigDecimal.ZERO;
+						fQty = det.getDispatchOrderLoadPosition().getFrontQty() != null
+								? det.getDispatchOrderLoadPosition().getFrontQty()
+								: BigDecimal.ZERO;
+					}
+
+					BigDecimal doQty = bQty.add(mQty).add(fQty);
+					BigDecimal balQty = det.getBalanceQty() != null ? det.getBalanceQty() : ordQty.subtract(doQty);
+
+					dto.setBackQty(bQty);
+					dto.setMiddleQty(mQty);
+					dto.setFrontQty(fQty);
+					dto.setDoQty(doQty);
+					dto.setBalanceQty(balQty);
+
+					list.add(dto);
+				}
+			}
+			return list;
+		} catch (Exception e) {
+			throw new RuntimeException(" error:" + e.getMessage());
+		}
+	}
+
+//	
+	public List<BookedDispatchDetailDTO> getBookedDispatchDetailsForLoadedByBookingId(Long vehicleBookingHdrId) {
+		try {
+			VehicleBookingHdr bookingHdr = vehicleBookingHdrRepo.getVehicleBookingHdrForLoaded(vehicleBookingHdrId)
+					.orElseThrow(() -> new RuntimeException("VehicleBookingHdr not found for Loaded: " + vehicleBookingHdrId));
 
 			List<BookedDispatchDetailDTO> list = new ArrayList<>();
 			if (bookingHdr.getVehicleBookingDetails() == null) {
