@@ -14,6 +14,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.Lob;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
+import javax.persistence.Transient;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
@@ -70,4 +71,6 @@ public class VehicleBookingHdr extends BaseEntity {
 //	@JsonIgnoreProperties("vehicleBookingHdr")
 	@JsonIgnoreProperties({ "vehicleBookingHdr", "hibernateLazyInitializer", "handler" })
 	private List<VehicleBookingDetails> vehicleBookingDetails;
+	@Transient
+	private DispatchGateEntry dispatchGateEntry;
 }

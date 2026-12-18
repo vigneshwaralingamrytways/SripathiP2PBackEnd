@@ -1,0 +1,573 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.21.5.final using JasperReports Library version 6.21.5-74d586df47b25dbd05bd0957999819196e59934a  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="gate_pass" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="8bc17a19-23a6-41fa-b696-14e0ca6f9516">
+	<style name="Table_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#E2E8F0"/>
+			<topPen lineWidth="0.5" lineColor="#E2E8F0"/>
+			<leftPen lineWidth="0.5" lineColor="#E2E8F0"/>
+			<bottomPen lineWidth="0.5" lineColor="#E2E8F0"/>
+			<rightPen lineWidth="0.5" lineColor="#E2E8F0"/>
+		</box>
+	</style>
+	<style name="Table_CH" mode="Opaque" backcolor="#F1F5F9">
+		<box>
+			<pen lineWidth="0.5" lineColor="#E2E8F0"/>
+			<topPen lineWidth="0.5" lineColor="#E2E8F0"/>
+			<leftPen lineWidth="0.5" lineColor="#E2E8F0"/>
+			<bottomPen lineWidth="0.5" lineColor="#E2E8F0"/>
+			<rightPen lineWidth="0.5" lineColor="#E2E8F0"/>
+		</box>
+	</style>
+	<style name="Table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#E2E8F0"/>
+			<topPen lineWidth="0.5" lineColor="#E2E8F0"/>
+			<leftPen lineWidth="0.5" lineColor="#E2E8F0"/>
+			<bottomPen lineWidth="0.5" lineColor="#E2E8F0"/>
+			<rightPen lineWidth="0.5" lineColor="#E2E8F0"/>
+		</box>
+	</style>
+	<subDataset name="bookedInvoiceDataset" uuid="4f387442-9fc7-445b-a242-89dda6c9138a">
+		<field name="customer" class="java.lang.String"/>
+		<field name="invoiceNo" class="java.lang.String"/>
+		<field name="invoiceDate" class="java.lang.String"/>
+		<field name="invoicedQty" class="java.lang.String"/>
+	</subDataset>
+	<subDataset name="dispatchOrderDataset" uuid="2c41243b-58b7-47f2-b8fa-628e851aef88">
+		<parameter name="totalBundles" class="java.lang.String"/>
+		<parameter name="totalReels" class="java.lang.String"/>
+		<field name="orderId" class="java.lang.String"/>
+		<field name="product" class="java.lang.String"/>
+		<field name="gsm" class="java.lang.String"/>
+		<field name="customer" class="java.lang.String"/>
+		<field name="noOfBundles" class="java.lang.String"/>
+		<field name="noOfReels" class="java.lang.String"/>
+		<field name="deliveryAddress" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="vehicleNoHeader" class="java.lang.String"/>
+	<parameter name="approvedOn" class="java.time.LocalDateTime"/>
+	<parameter name="bookingNo" class="java.lang.String"/>
+	<parameter name="bookingDate" class="java.lang.String"/>
+	<parameter name="transport" class="java.lang.String"/>
+	<parameter name="vehicleType" class="java.lang.String"/>
+	<parameter name="vehicleNo" class="java.lang.String"/>
+	<parameter name="customer" class="java.lang.String"/>
+	<parameter name="bookedInvoiceCount" class="java.lang.Integer"/>
+	<parameter name="dispatchOrderCount" class="java.lang.Integer"/>
+	<parameter name="bookedInvoiceData" class="net.sf.jasperreports.engine.data.JRBeanCollectionDataSource"/>
+	<parameter name="dispatchOrderData" class="net.sf.jasperreports.engine.data.JRBeanCollectionDataSource"/>
+	<parameter name="totalInvoicedQty" class="java.lang.String"/>
+	<parameter name="actualWeight" class="java.lang.String"/>
+	<parameter name="differenceText" class="java.lang.String"/>
+	<parameter name="approvedBy" class="java.lang.String"/>
+	<parameter name="totalBundles" class="java.lang.String"/>
+	<parameter name="totalReels" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[]]>
+	</queryString>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="165" splitType="Stretch">
+			<rectangle radius="4">
+				<reportElement mode="Opaque" x="0" y="0" width="802" height="36" backcolor="#1B4965" uuid="05a4fab6-49f0-4073-ae03-2ba1454f877e"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<textField isBlankWhenNull="true">
+				<reportElement x="12" y="0" width="778" height="36" forecolor="#FFFFFF" uuid="b6e12b21-a931-4520-a68c-85ad6675227f"/>
+				<textElement verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Gate Pass - " + ($P{vehicleNoHeader} != null ? $P{vehicleNoHeader} : "")]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="10" y="45" width="120" height="14" forecolor="#64748B" uuid="bad15583-e6dc-455b-847a-9fbe1bfdf0c3"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Booking No]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="10" y="59" width="380" height="18" forecolor="#0F172A" uuid="076512f3-0554-4dd6-8ba5-7893846087be"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{bookingNo}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="410" y="45" width="120" height="14" forecolor="#64748B" uuid="13f1b404-16dc-484f-beb8-4fe2951e055e"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Booking Date]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="410" y="59" width="380" height="18" forecolor="#0F172A" uuid="02b72361-9b07-4c88-989d-8a87f00e6414"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{bookingDate}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="10" y="83" width="120" height="14" forecolor="#64748B" uuid="3c3871fc-9e2b-47ce-a70e-d613f51dc8aa"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Transport]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="10" y="97" width="380" height="18" forecolor="#0F172A" uuid="e27bb052-c55d-4cbb-80d3-1953e3566afe"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{transport}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="410" y="83" width="120" height="14" forecolor="#64748B" uuid="dbad7a78-a77d-4db8-a03d-a346abc4bf7f"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Vehicle Type]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="410" y="97" width="380" height="18" forecolor="#0F172A" uuid="f39f525b-8676-41e3-8319-b46e8bc658f7"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{vehicleType}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="10" y="121" width="120" height="14" forecolor="#64748B" uuid="69363101-76bf-49fc-9522-4b312cc94d45"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Vehicle No]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="10" y="135" width="380" height="18" forecolor="#0F172A" uuid="9907a86f-459c-4c2e-9bf6-4fdc256f0b6c"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{vehicleNo}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="410" y="121" width="120" height="14" forecolor="#64748B" uuid="90a6f2e1-acf6-4f65-b0fc-d1e792687465"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Customer]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="410" y="135" width="380" height="18" forecolor="#0F172A" uuid="d0f31e1c-2e81-4842-a7c8-d54e769af698"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{customer}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="160" width="802" height="1" forecolor="#E2E8F0" uuid="b0f57314-0fcb-4f20-a6fe-c07033fb5bbb"/>
+			</line>
+		</band>
+	</title>
+	<detail>
+		<band height="185" splitType="Stretch">
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="6" width="300" height="20" forecolor="#0F172A" uuid="6d768ffc-4f26-4ee6-af53-c7f729f48c2f"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Booked Invoices (" + ($P{bookedInvoiceCount} != null ? $P{bookedInvoiceCount} : 0) + ")"]]></textFieldExpression>
+			</textField>
+			<componentElement>
+				<reportElement x="0" y="28" width="802" height="72" uuid="37165794-09d0-49ac-8283-8c49dff53ecc">
+					<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
+					<property name="com.jaspersoft.studio.table.style.table_header" value="Table_TH"/>
+					<property name="com.jaspersoft.studio.table.style.column_header" value="Table_CH"/>
+					<property name="com.jaspersoft.studio.table.style.detail" value="Table_TD"/>
+				</reportElement>
+				<jr:table xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd">
+					<datasetRun subDataset="bookedInvoiceDataset" uuid="aff22f8f-9747-44c7-8c46-37b9326ab4e4">
+						<dataSourceExpression><![CDATA[$P{bookedInvoiceData}]]></dataSourceExpression>
+					</datasetRun>
+					<jr:column width="260" uuid="5009db45-81f4-496f-a706-3f5dc2d12303">
+						<jr:columnHeader style="Table_CH" height="26" rowSpan="1">
+							<staticText>
+								<reportElement x="0" y="0" width="260" height="26" forecolor="#334155" uuid="fc239fb2-7412-4476-a0aa-bf075a0739d6"/>
+								<box leftPadding="8"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Customer]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell style="Table_TD" height="24">
+							<textField isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="260" height="24" forecolor="#0F172A" uuid="fe04d88b-6965-4596-aada-d8674d5a3ad1"/>
+								<box leftPadding="8"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{customer}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="190" uuid="fc61f7a3-ad32-46a2-9868-f7bc728c48de">
+						<jr:columnHeader style="Table_CH" height="26" rowSpan="1">
+							<staticText>
+								<reportElement x="0" y="0" width="190" height="26" forecolor="#334155" uuid="c8d180c6-1a5e-4507-8cb0-6820ea738818"/>
+								<box leftPadding="8"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Invoice No]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell style="Table_TD" height="24">
+							<textField isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="190" height="24" forecolor="#0F172A" uuid="38b93aee-deda-41d6-92b9-9b8308c9c938"/>
+								<box leftPadding="8"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{invoiceNo}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="180" uuid="f6e74413-67ed-4e72-a8ca-4e81f416b3bb">
+						<jr:columnHeader style="Table_CH" height="26" rowSpan="1">
+							<staticText>
+								<reportElement x="0" y="0" width="180" height="26" forecolor="#334155" uuid="c16216a4-4d25-4319-bb7d-e5f25f4ff941"/>
+								<box leftPadding="8"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Invoice Date]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell style="Table_TD" height="24">
+							<textField isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="180" height="24" forecolor="#64748B" uuid="a3c00615-509d-4d09-a42b-8fed29ec1463"/>
+								<box leftPadding="8"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{invoiceDate}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="172" uuid="2666fcbe-d5ee-467f-bcb0-c0c3ac309199">
+						<jr:columnHeader style="Table_CH" height="26" rowSpan="1">
+							<staticText>
+								<reportElement x="0" y="0" width="172" height="26" forecolor="#334155" uuid="1a54966d-512c-4615-9000-fc017a98d72c"/>
+								<box rightPadding="8"/>
+								<textElement textAlignment="Right" verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Invoiced Qty]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell style="Table_TD" height="24">
+							<textField isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="172" height="24" forecolor="#0F172A" uuid="ef877c08-3ac9-461a-b66c-aec63eba0d1e"/>
+								<box rightPadding="8"/>
+								<textElement textAlignment="Right" verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{invoicedQty}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+				</jr:table>
+			</componentElement>
+			<rectangle radius="6">
+				<reportElement mode="Opaque" x="0" y="99" width="802" height="46" backcolor="#F8FAFC" uuid="bf18cb88-c1e0-47ea-932f-dc00b833888d"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineColor="#E2E8F0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="14" y="104" width="180" height="14" forecolor="#64748B" uuid="8afa442a-d451-49a6-85f0-10dc8258b55d"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Total Invoiced Qty]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="14" y="119" width="180" height="18" forecolor="#0F172A" uuid="1c1126f2-046d-43cc-9141-a61d330ee01d"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{totalInvoicedQty}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="275" y="104" width="180" height="14" forecolor="#64748B" uuid="aafc0e87-cc92-4bce-98e0-89e880ca102d"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Actual Weight]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="275" y="119" width="180" height="18" forecolor="#0F172A" uuid="c4dd66b6-f021-4354-b519-ce0256fb970f"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{actualWeight}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="535" y="104" width="250" height="14" forecolor="#64748B" uuid="24c973a0-66ec-43eb-854f-33154243521d"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Difference]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="535" y="119" width="250" height="18" forecolor="#DC2626" uuid="5626a592-1b33-4c61-974a-81ef2553dfce"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{differenceText}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="14" y="146" width="180" height="14" forecolor="#64748B" uuid="87c29ba9-7519-484c-a32f-d78b9a49db26"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Approved By]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="14" y="161" width="180" height="18" forecolor="#0F172A" uuid="270f9b38-7a87-46f7-b7f0-90206355ebaa"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{approvedBy}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="535" y="151" width="180" height="14" forecolor="#64748B" uuid="46ffdc71-765d-4ee2-8f5c-7c6e85a15162"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Approved On]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="535" y="166" width="180" height="18" forecolor="#0F172A" uuid="e25955ae-cd92-429d-9e2c-dbed6113b06e"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{approvedOn}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="10" splitType="Stretch">
+			<break>
+				<reportElement x="0" y="2" width="802" height="1" uuid="f96180bf-47ff-4e04-9e54-6983556b32f4"/>
+			</break>
+		</band>
+		<band height="220" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="8" width="350" height="20" forecolor="#0F172A" uuid="4c8166b9-4eef-4ae0-b589-a2f1e848f030"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Dispatch Packing Lists (" + ($P{dispatchOrderCount} != null ? $P{dispatchOrderCount} : 0) + ")"]]></textFieldExpression>
+			</textField>
+			<componentElement>
+				<reportElement x="0" y="32" width="802" height="64" uuid="f57d1263-7a87-4734-805b-37f8a9bd727f">
+					<property name="com.jaspersoft.studio.layout" value="com.jaspersoft.studio.editor.layout.VerticalRowLayout"/>
+					<property name="com.jaspersoft.studio.table.style.table_header" value="Table_TH"/>
+					<property name="com.jaspersoft.studio.table.style.column_header" value="Table_CH"/>
+					<property name="com.jaspersoft.studio.table.style.detail" value="Table_TD"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<jr:table xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd">
+					<datasetRun subDataset="dispatchOrderDataset" uuid="673cdeba-f379-45b0-82a0-5709ac4d359e">
+						<datasetParameter name="totalBundles">
+							<datasetParameterExpression><![CDATA[$P{totalBundles}]]></datasetParameterExpression>
+						</datasetParameter>
+						<datasetParameter name="totalReels">
+							<datasetParameterExpression><![CDATA[$P{totalReels}]]></datasetParameterExpression>
+						</datasetParameter>
+						<dataSourceExpression><![CDATA[$P{dispatchOrderData}]]></dataSourceExpression>
+					</datasetRun>
+					<jr:column width="40" uuid="3e16db87-216a-4842-995c-d28e73ac2766">
+						<jr:columnHeader style="Table_CH" height="28" rowSpan="1">
+							<staticText>
+								<reportElement x="0" y="0" width="40" height="28" forecolor="#334155" uuid="d06e51dd-fd05-4ae5-94ce-997a48301c6c"/>
+								<box leftPadding="6"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[S.No]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell style="Table_TD" height="36">
+							<textField isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="40" height="36" forecolor="#64748B" uuid="d1d7a6b7-4b01-4969-a66d-d35d69d7fa6d"/>
+								<box leftPadding="6"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="105" uuid="730099f3-8242-4910-a321-171f7380a638">
+						<jr:columnHeader style="Table_CH" height="28" rowSpan="1">
+							<staticText>
+								<reportElement x="0" y="0" width="105" height="28" forecolor="#334155" uuid="5cc46ce6-b6bb-497c-8899-b7b50241e30c"/>
+								<box leftPadding="6"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Order ID]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell style="Table_TD" height="36">
+							<textField isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="105" height="36" forecolor="#0F172A" uuid="d1eb16d1-3bc3-43e5-9767-074c30b17b8d"/>
+								<box leftPadding="6"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{orderId}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="165" uuid="33402c1c-f57a-417e-b58f-247cefd57d82">
+						<jr:columnHeader style="Table_CH" height="28" rowSpan="1">
+							<staticText>
+								<reportElement x="0" y="0" width="165" height="28" forecolor="#334155" uuid="e2faf77c-8270-4bf6-bf05-30fbb3908011"/>
+								<box leftPadding="6"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Product]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell style="Table_TD" height="36">
+							<textField isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="165" height="36" forecolor="#334155" uuid="34ea4661-1c35-409b-84e1-4897c525102a"/>
+								<box leftPadding="6"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{product}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="45" uuid="a94af57a-431a-4932-8534-5ff6862a9040">
+						<jr:columnHeader style="Table_CH" height="28" rowSpan="1">
+							<staticText>
+								<reportElement x="0" y="0" width="45" height="28" forecolor="#334155" uuid="6f25989f-ccb0-4372-bb7f-369fbd0b6b5c"/>
+								<box leftPadding="6"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[GSM]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell style="Table_TD" height="36">
+							<textField isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="45" height="36" forecolor="#334155" uuid="e7cd7b75-c3bf-452a-b3b1-4c6adeb8f1c1"/>
+								<box leftPadding="6"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{gsm}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="165" uuid="462693a5-82c3-49cb-96a9-941ea060fec2">
+						<jr:columnHeader style="Table_CH" height="28" rowSpan="1">
+							<staticText>
+								<reportElement x="0" y="0" width="165" height="28" forecolor="#334155" uuid="b0a17175-12b5-441c-89d5-a6236770213a"/>
+								<box leftPadding="6"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Customer]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell style="Table_TD" height="36">
+							<textField isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="165" height="36" forecolor="#334155" uuid="050bb7e2-5824-47ad-978f-1307bd75a315"/>
+								<box leftPadding="6"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{customer}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="192" uuid="da7ca86e-6f5d-4f7d-b5d0-d622ae99ec37">
+						<jr:columnHeader style="Table_CH" height="28" rowSpan="1">
+							<staticText>
+								<reportElement x="0" y="0" width="192" height="28" forecolor="#334155" uuid="7f15de44-4e9a-4823-bc46-9dc1653b3a74"/>
+								<box leftPadding="6"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[SKU (No. of Bundles / No. of Reels)]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell style="Table_TD" height="36">
+							<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="192" height="36" forecolor="#0F172A" uuid="35c4839c-3fca-4968-abc6-45875cb994b8"/>
+								<box leftPadding="6"/>
+								<textElement verticalAlignment="Middle">
+									<font size="7" isBold="true"/>
+								</textElement>
+								<textFieldExpression><![CDATA[($F{noOfBundles} != null ? $F{noOfBundles} : "0") + " / " + ($F{noOfReels} != null ? $F{noOfReels} : "0")]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="90" uuid="7fa2f7f2-c3c8-4204-a793-14bb618b13ec">
+						<jr:columnHeader style="Table_CH" height="28" rowSpan="1">
+							<staticText>
+								<reportElement x="0" y="0" width="90" height="28" forecolor="#334155" uuid="d529888d-3ec8-45bd-888d-f67e5a18055b"/>
+								<box leftPadding="6"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8" isBold="true"/>
+								</textElement>
+								<text><![CDATA[Delivery Address]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell style="Table_TD" height="36">
+							<textField isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="90" height="36" forecolor="#64748B" uuid="e015a2db-5712-496f-b469-0d1c44a931a8"/>
+								<box leftPadding="6"/>
+								<textElement verticalAlignment="Middle">
+									<font size="8"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{deliveryAddress}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+				</jr:table>
+			</componentElement>
+			<staticText>
+				<reportElement positionType="Float" x="354" y="97" width="166" height="14" forecolor="#64748B" uuid="cd9dba0c-eb3a-4780-8e74-d13e179f765d"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Total (Bundles / Reels):]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" x="520" y="95" width="192" height="18" forecolor="#0F172A" uuid="13a4cb32-5295-49e0-9317-32684c6f647d">
+					<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[($P{totalBundles} != null ? $P{totalBundles} : "0") + " / " + ($P{totalReels} != null ? $P{totalReels} : "0")]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>
+

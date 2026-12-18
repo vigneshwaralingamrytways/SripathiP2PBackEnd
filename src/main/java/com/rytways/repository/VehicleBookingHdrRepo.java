@@ -1,5 +1,7 @@
 package com.rytways.repository;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,9 +25,30 @@ public interface VehicleBookingHdrRepo extends JpaRepository<VehicleBookingHdr, 
 	Optional<VehicleBookingHdr> getVehicleBookingHdrForLoad(@Param("id") Long id);
 
 	@Query("SELECT v FROM VehicleBookingHdr v "
+			+ "WHERE   v.vehicleBookingStatusId  in ( 6 ) AND  v.isInvoiced = 'YES' ")
+	List<VehicleBookingHdr> getVehicleBookingHdrInvoiced();
+
+	@Query("SELECT v FROM VehicleBookingHdr v "
+			+ "WHERE   v.vehicleBookingStatusId  not in ( 6 ) AND  v.isInvoiced = 'No'  ")
+	List<VehicleBookingHdr> getVehicleBookingHdrNonInvoiced();
+
+	@Query("SELECT v FROM VehicleBookingHdr v " + "WHERE v.vehicleBookingStatusId in ( 10,8) "
+			+ "AND  v.isInvoiced = 'YES'")
+	List<VehicleBookingHdr> getVehicleBookingHdrForApproval();
+
+	@Query("SELECT DISTINCT v FROM VehicleBookingHdr v "
+			+ "LEFT JOIN DispatchGateEntry g ON g.vehicleBookingHdrId = v.vehicleBookingHdrId "
+			+ "WHERE v.vehicleBookingStatusId NOT IN (6) " + "AND ( " + "  v.vehicleBookingDate = :today "
+			+ "  OR (g.inTime >= :todayStart AND g.inTime < :tomorrowStart) "
+			+ "  OR (g.inTime >= :yesterdayStart AND g.inTime < :todayStart AND g.outTime IS NULL) " + ")")
+	List<VehicleBookingHdr> getVehicleBookingHdrNonInvoiced(@Param("today") LocalDate today,
+			@Param("todayStart") LocalDateTime todayStart, @Param("tomorrowStart") LocalDateTime tomorrowStart,
+			@Param("yesterdayStart") LocalDateTime yesterdayStart);
+
+	@Query("SELECT v FROM VehicleBookingHdr v "
 			+ "WHERE  v.vehicleBookingHdrId = :id AND  v.vehicleBookingStatusId  in ( 4 ) ") // 6to 9 chnaged
 	Optional<VehicleBookingHdr> getVehicleBookingHdrForLoaded(@Param("id") Long id);
-	
+
 //	@Query("SELECT DISTINCT v FROM VehicleBookingHdr v " + "JOIN v.vehicleBookingDetails d "
 //			+ "JOIN d.dispatchOrderHdr doh " + "WHERE v.vehicleBookingHdrId = :id " + "AND doh.dispatchStatusId = 7")
 //	Optional<VehicleBookingHdr> getVehicleBookingHdrForLoad(@Param("id") Long id);

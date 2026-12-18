@@ -576,7 +576,8 @@ public class DispatchGateEntryService {
 			List<java.util.Map<String, Object>> dispatchOrderRows = new ArrayList<>();
 
 			BigDecimal totalInvoicedQty = BigDecimal.ZERO;
-
+			BigDecimal totalBundles = BigDecimal.ZERO;
+			BigDecimal totalReels = BigDecimal.ZERO;
 			for (VehicleBookingDetails detail : vbDetails) {
 				DispatchOrderHdr doHdr = detail.getDispatchOrderHdr();
 
@@ -608,7 +609,8 @@ public class DispatchGateEntryService {
 
 						BigDecimal bundles = det.getNoOfBundles() != null ? det.getNoOfBundles() : BigDecimal.ZERO;
 						BigDecimal reels = det.getNoOfreels() != null ? det.getNoOfreels() : BigDecimal.ZERO;
-
+						totalBundles = totalBundles.add(bundles);
+						totalReels = totalReels.add(reels);
 						String skuText = "No of Bundle: " + bundles.stripTrailingZeros().toPlainString()
 								+ "\nNo of Reels: " + reels.stripTrailingZeros().toPlainString() + "\nTotal Qty: "
 								+ rowQty.setScale(3, java.math.RoundingMode.HALF_UP).toPlainString();
@@ -618,7 +620,9 @@ public class DispatchGateEntryService {
 						dRow.put("product", det.getProductQuality() != null ? det.getProductQuality() : "-");
 						dRow.put("gsm", det.getGsm() != null ? String.valueOf(det.getGsm()) : "-");
 						dRow.put("customer", custName);
-						dRow.put("skuDetails", skuText);
+//						dRow.put("skuDetails", skuText);
+						dRow.put("noOfBundles", bundles.stripTrailingZeros().toPlainString());
+						dRow.put("noOfReels", reels.stripTrailingZeros().toPlainString());
 						dRow.put("deliveryAddress", hdrDeliveryAddress);
 						dispatchOrderRows.add(dRow);
 					}
@@ -705,6 +709,21 @@ public class DispatchGateEntryService {
 			params.put("actualWeight", netWtMt.setScale(3, java.math.RoundingMode.HALF_UP).toPlainString() + " kg");
 			params.put("differenceText", diffWt.setScale(3, java.math.RoundingMode.HALF_UP).toPlainString() + " kg ("
 					+ diffPct.toPlainString() + "%)");
+			String approvedByName = "-";
+			LocalDateTime approvedOnDateTime = null;
+			if (matchedGateEntry != null) {
+				approvedOnDateTime = matchedGateEntry.getApprovedOn();
+				if (matchedGateEntry.getApprovedBy() != null) {
+					approvedByName = userRepository.findById(matchedGateEntry.getApprovedBy().intValue())
+							.map(u -> u.getPersonName() != null ? u.getPersonName() : u.getUserName())
+							.orElse(String.valueOf(matchedGateEntry.getApprovedBy()));
+				}
+			}
+
+			params.put("approvedBy", approvedByName);
+			params.put("approvedOn", approvedOnDateTime);
+			params.put("totalBundles", totalBundles.stripTrailingZeros().toPlainString());
+			params.put("totalReels", totalReels.stripTrailingZeros().toPlainString());
 
 //		net.sf.jasperreports.engine.JasperReport jasperReport;
 //		java.io.InputStream is = getClass().getClassLoader().getResourceAsStream(jrxmlPath);
@@ -730,7 +749,7 @@ public class DispatchGateEntryService {
 //
 //		return pdfBytes;
 			JasperReport report = JasperCompileManager
-					.compileReport(getClass().getResourceAsStream("/reports/gatePass.jrxml"));
+					.compileReport(getClass().getResourceAsStream("/reports/gatePassNew.jrxml"));
 
 			JasperPrint jasperPrint = JasperFillManager.fillReport(report, params, new JREmptyDataSource());
 

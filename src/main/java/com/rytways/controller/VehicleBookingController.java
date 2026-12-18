@@ -91,6 +91,24 @@ public class VehicleBookingController {
 		return ResponseEntity.ok(VehicleBooked);
 	}
 
+	@GetMapping("/getVehicleBookingHdrInvoiced")
+	public ResponseEntity<List<VehicleBookingHdr>> getVehicleBookingHdrInvoiced() {
+		List<VehicleBookingHdr> VehicleBooked = vehicleBookingService.getVehicleBookingHdrInvoiced();
+		return ResponseEntity.ok(VehicleBooked);
+	}
+
+	@GetMapping("/getVehicleBookingHdrNonInvoiced")
+	public ResponseEntity<List<VehicleBookingHdr>> getVehicleBookingHdrNonInvoiced() {
+		List<VehicleBookingHdr> VehicleBooked = vehicleBookingService.getVehicleBookingHdrNonInvoiced();
+		return ResponseEntity.ok(VehicleBooked);
+	}
+
+	@GetMapping("/getVehicleBookingHdrForApproval")
+	public ResponseEntity<List<VehicleBookingHdr>> getVehicleBookingHdrForApproval() {
+		List<VehicleBookingHdr> list = vehicleBookingService.getVehicleBookingHdrForApproval();
+		return ResponseEntity.ok(list);
+	}
+
 	@GetMapping("/getUnLoadedVehicle")
 	public ResponseEntity<List<VehicleBookingDTO>> getUnLoadedVehicle() {
 		List<VehicleBookingDTO> VehicleBooked = vehicleBookingService.getUnLoadedVehicle();

@@ -2,6 +2,7 @@ package com.rytways.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,22 +13,23 @@ import org.springframework.stereotype.Service;
 
 import com.rytways.dto.BookedDispatchDetailDTO;
 import com.rytways.dto.VehicleBookingDTO;
+import com.rytways.model.DispatchGateEntry;
 import com.rytways.model.DispatchOrderDetails;
 import com.rytways.model.DispatchOrderHdr;
 import com.rytways.model.SequenceNoForVehicleBooking;
 import com.rytways.model.VehicleBookingDetails;
 import com.rytways.model.VehicleBookingHdr;
+import com.rytways.repository.DispatchGateEntryRepository;
 import com.rytways.repository.DispatchOrderHdrRepo;
 import com.rytways.repository.SequenceNoForVehicleBookingRepo;
 import com.rytways.repository.VehicleBookingDetailsRepo;
 import com.rytways.repository.VehicleBookingHdrRepo;
-import com.rytways.repository.VehicleBookingRepo;
 
 @Service
 public class VehicleBookingService {
 	@Autowired
 	private SequenceNoForVehicleBookingRepo sequenceNoForVehicleBookingRepo;
-	 	@Autowired
+	@Autowired
 	private VehicleBookingHdrRepo vehicleBookingHdrRepo;
 
 	@Autowired
@@ -35,6 +37,9 @@ public class VehicleBookingService {
 
 	@Autowired
 	private DispatchOrderHdrRepo dispatchOrderHdrRepo;
+
+	@Autowired
+	private DispatchGateEntryRepository dispatchGateEntryRepo;
 
 	public VehicleBookingHdr setStatus(VehicleBookingHdr vehicleBookingHdr) {
 		try {
@@ -124,7 +129,54 @@ public class VehicleBookingService {
 	}
 
 	public List<VehicleBookingHdr> getAllBookingHdr() {
+
 		return vehicleBookingHdrRepo.findAll();
+	}
+
+	public List<VehicleBookingHdr> getVehicleBookingHdrInvoiced() {
+
+//		return vehicleBookingHdrRepo.getVehicleBookingHdrInvoiced();
+		List<VehicleBookingHdr> list = vehicleBookingHdrRepo.getVehicleBookingHdrInvoiced();
+
+		for (VehicleBookingHdr hdr : list) {
+			DispatchGateEntry gateEntry = dispatchGateEntryRepo.findByVehicleBookingHdrId(hdr.getVehicleBookingHdrId())
+					.orElse(null);
+			hdr.setDispatchGateEntry(gateEntry);
+		}
+
+		return list;
+	}
+	public List<VehicleBookingHdr> getVehicleBookingHdrForApproval() {
+	    List<VehicleBookingHdr> list = vehicleBookingHdrRepo.getVehicleBookingHdrForApproval();
+
+	    for (VehicleBookingHdr hdr : list) {
+	        DispatchGateEntry gateEntry = dispatchGateEntryRepo
+	                .findByVehicleBookingHdrId(hdr.getVehicleBookingHdrId()).orElse(null);
+	        hdr.setDispatchGateEntry(gateEntry);
+	    }
+
+	    return list;
+	}
+	public List<VehicleBookingHdr> getVehicleBookingHdrNonInvoiced() {
+		try {
+			LocalDate today = LocalDate.now();
+			LocalDateTime todayStart = today.atStartOfDay();
+			LocalDateTime tomorrowStart = today.plusDays(1).atStartOfDay();
+			LocalDateTime yesterdayStart = today.minusDays(1).atStartOfDay();
+			return vehicleBookingHdrRepo.getVehicleBookingHdrNonInvoiced(today, todayStart, tomorrowStart,
+					yesterdayStart);
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			Throwable root = e;
+			while (root.getCause() != null) {
+				root = root.getCause();
+			}
+
+			throw new RuntimeException("Error :" + root.getMessage(), e);
+
+		}
+
 	}
 
 	public List<VehicleBookingDTO> getAllBooking() {
@@ -456,7 +508,8 @@ public class VehicleBookingService {
 	public List<BookedDispatchDetailDTO> getBookedDispatchDetailsByBookingId(Long vehicleBookingHdrId) {
 		try {
 			VehicleBookingHdr bookingHdr = vehicleBookingHdrRepo.getVehicleBookingHdrForLoad(vehicleBookingHdrId)
-					.orElseThrow(() -> new RuntimeException("VehicleBookingHdr not found for Load: " + vehicleBookingHdrId));
+					.orElseThrow(
+							() -> new RuntimeException("VehicleBookingHdr not found for Load: " + vehicleBookingHdrId));
 
 			List<BookedDispatchDetailDTO> list = new ArrayList<>();
 			if (bookingHdr.getVehicleBookingDetails() == null) {
@@ -536,7 +589,8 @@ public class VehicleBookingService {
 	public List<BookedDispatchDetailDTO> getBookedDispatchDetailsForLoadedByBookingId(Long vehicleBookingHdrId) {
 		try {
 			VehicleBookingHdr bookingHdr = vehicleBookingHdrRepo.getVehicleBookingHdrForLoaded(vehicleBookingHdrId)
-					.orElseThrow(() -> new RuntimeException("VehicleBookingHdr not found for Loaded: " + vehicleBookingHdrId));
+					.orElseThrow(() -> new RuntimeException(
+							"VehicleBookingHdr not found for Loaded: " + vehicleBookingHdrId));
 
 			List<BookedDispatchDetailDTO> list = new ArrayList<>();
 			if (bookingHdr.getVehicleBookingDetails() == null) {
