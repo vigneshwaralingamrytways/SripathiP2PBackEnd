@@ -33,7 +33,7 @@ public class VehicleBookingHdr extends BaseEntity {
 	private String vehicleBookingNo;
 
 	private LocalDate vehicleBookingDate;
-	 private String unit;
+	private String unit;
 
 	private String transportName;
 
@@ -59,8 +59,8 @@ public class VehicleBookingHdr extends BaseEntity {
 
 	private Long vehicleBookingStatusId;
 	private String isDispatchOrdered = "No";
-	private String isInvoiced="No";
-	private String isLoaded="No";//scanned
+	private String isInvoiced = "No";
+	private String isLoaded = "No";// scanned
 	private String destination;
 
 	@ManyToOne(fetch = FetchType.EAGER)
@@ -73,4 +73,11 @@ public class VehicleBookingHdr extends BaseEntity {
 	private List<VehicleBookingDetails> vehicleBookingDetails;
 	@Transient
 	private DispatchGateEntry dispatchGateEntry;
+	@Transient
+	private LocalDate fromDate;
+	@Transient
+	private LocalDate toDate;
+	@Transient
+	private String activityTitle;
+
 }

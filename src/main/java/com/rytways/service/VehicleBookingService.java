@@ -5,10 +5,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.transaction.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.rytways.dto.BookedDispatchDetailDTO;
@@ -24,6 +28,7 @@ import com.rytways.repository.DispatchOrderHdrRepo;
 import com.rytways.repository.SequenceNoForVehicleBookingRepo;
 import com.rytways.repository.VehicleBookingDetailsRepo;
 import com.rytways.repository.VehicleBookingHdrRepo;
+import com.rytways.specifications.VehicleBookingHdrSpecification;
 
 @Service
 public class VehicleBookingService {
@@ -146,17 +151,67 @@ public class VehicleBookingService {
 
 		return list;
 	}
-	public List<VehicleBookingHdr> getVehicleBookingHdrForApproval() {
-	    List<VehicleBookingHdr> list = vehicleBookingHdrRepo.getVehicleBookingHdrForApproval();
+	public List<VehicleBookingHdr> searchVehicleBookings(VehicleBookingHdr filter) {
+		String title = filter.getActivityTitle() != null ? filter.getActivityTitle().trim().toLowerCase() : "";
 
-	    for (VehicleBookingHdr hdr : list) {
-	        DispatchGateEntry gateEntry = dispatchGateEntryRepo
-	                .findByVehicleBookingHdrId(hdr.getVehicleBookingHdrId()).orElse(null);
-	        hdr.setDispatchGateEntry(gateEntry);
-	    }
+		List<VehicleBookingHdr> baseList;
+		if (title.equals("prepare gate pass")) {
+			baseList = getVehicleBookingHdrInvoiced();
+		} else if (title.equals("approve gate pass")) {
+			baseList = getVehicleBookingHdrForApproval();
+		} else {
+			baseList = getVehicleBookingHdrNonInvoiced();
+		}
 
-	    return list;
+		Set<Long> allowedIds = baseList.stream()
+				.map(VehicleBookingHdr::getVehicleBookingHdrId)
+				.filter(Objects::nonNull)
+				.collect(Collectors.toSet());
+
+		if (allowedIds.isEmpty()) {
+			return new ArrayList<>();
+		}
+
+		Specification<VehicleBookingHdr> spec = Specification
+				.where(VehicleBookingHdrSpecification.vehicleBookingNo(filter.getVehicleBookingNo()))
+				.and(VehicleBookingHdrSpecification.bookingFromDate(filter.getFromDate()))
+				.and(VehicleBookingHdrSpecification.bookingTillDate(filter.getToDate()))
+				.and(VehicleBookingHdrSpecification.unit(filter.getUnit()))
+				.and(VehicleBookingHdrSpecification.vehicleTypeMasterId(filter.getVehicleTypeMasterId()))
+				.and(VehicleBookingHdrSpecification.vehicleNumber(filter.getVehicleNumber()))
+				.and(VehicleBookingHdrSpecification.vehicleBookingStatusId(filter.getVehicleBookingStatusId()))
+				.and(VehicleBookingHdrSpecification.destination(filter.getDestination()))
+				.and((root, query, builder) -> root.get("vehicleBookingHdrId").in(allowedIds));
+
+		return vehicleBookingHdrRepo.findAll(spec);
 	}
+
+	public List<VehicleBookingHdr> getVehicleBookingHdrForApproval() {
+		List<VehicleBookingHdr> list = vehicleBookingHdrRepo.getVehicleBookingHdrForApproval();
+
+		for (VehicleBookingHdr hdr : list) {
+			DispatchGateEntry gateEntry = dispatchGateEntryRepo.findByVehicleBookingHdrId(hdr.getVehicleBookingHdrId())
+					.orElse(null);
+			hdr.setDispatchGateEntry(gateEntry);
+		}
+
+		return list;
+	}
+
+	@Transactional
+	public VehicleBookingHdr sendForApproval(DispatchGateEntry req) {
+		if (req == null || req.getVehicleBookingHdrId() == null) {
+			throw new IllegalArgumentException("vehicleBookingHdrId cannot be null");
+		}
+
+		VehicleBookingHdr hdr = vehicleBookingHdrRepo.findById(req.getVehicleBookingHdrId()).orElseThrow(
+				() -> new RuntimeException("VehicleBookingHdr not found with id: " + req.getVehicleBookingHdrId()));
+
+		hdr.setVehicleBookingStatusId(10L);
+
+		return vehicleBookingHdrRepo.save(hdr);
+	}
+
 	public List<VehicleBookingHdr> getVehicleBookingHdrNonInvoiced() {
 		try {
 			LocalDate today = LocalDate.now();

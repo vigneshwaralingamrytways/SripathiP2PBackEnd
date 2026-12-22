@@ -6,16 +6,18 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.rytways.model.SoHdrOld;
 import com.rytways.model.VehicleBookingHdr;
 
 @Repository
-public interface VehicleBookingHdrRepo extends JpaRepository<VehicleBookingHdr, Long> {
+public interface VehicleBookingHdrRepo extends JpaRepository<VehicleBookingHdr, Long> , JpaSpecificationExecutor<VehicleBookingHdr>{
 	@Query("SELECT v FROM VehicleBookingHdr v " + "LEFT JOIN FETCH v.vehicleBookingDetails "
 			+ "WHERE v.vehicleBookingHdrId = :id")
 	Optional<VehicleBookingHdr> findByIdWithDetails(@Param("id") Long id);
@@ -25,14 +27,14 @@ public interface VehicleBookingHdrRepo extends JpaRepository<VehicleBookingHdr, 
 	Optional<VehicleBookingHdr> getVehicleBookingHdrForLoad(@Param("id") Long id);
 
 	@Query("SELECT v FROM VehicleBookingHdr v "
-			+ "WHERE   v.vehicleBookingStatusId  in ( 6 ) AND  v.isInvoiced = 'YES' ")
+			+ "WHERE   v.vehicleBookingStatusId  in ( 6,7,8 ) AND  v.isInvoiced = 'YES' ")
 	List<VehicleBookingHdr> getVehicleBookingHdrInvoiced();
 
 	@Query("SELECT v FROM VehicleBookingHdr v "
 			+ "WHERE   v.vehicleBookingStatusId  not in ( 6 ) AND  v.isInvoiced = 'No'  ")
 	List<VehicleBookingHdr> getVehicleBookingHdrNonInvoiced();
 
-	@Query("SELECT v FROM VehicleBookingHdr v " + "WHERE v.vehicleBookingStatusId in ( 10,8) "
+	@Query("SELECT v FROM VehicleBookingHdr v " + "WHERE v.vehicleBookingStatusId in ( 10) "
 			+ "AND  v.isInvoiced = 'YES'")
 	List<VehicleBookingHdr> getVehicleBookingHdrForApproval();
 

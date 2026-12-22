@@ -7,14 +7,17 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import com.rytways.dto.BookedDispatchScreenDTO;
@@ -82,7 +85,7 @@ public class DispatchGateEntryService {
 //					.orElseThrow(() -> new RuntimeException(
 //							"There is no Obj with this id:" + newEntry.getDispatchGateEntryId()));
 //			if (exEntry.getVehicleBookingHdr().getVehicleBookingStatusId() == 7L) {
-			if (exEntry.getVehicleBookingHdr().getVehicleBookingStatusId() == 6L) {
+			if (exEntry.getVehicleBookingHdr().getVehicleBookingStatusId() == 10L) {
 				User currentUser = SecurityUtils.getCurrentUser();
 
 				String username = currentUser.getUsername();
@@ -553,12 +556,13 @@ public class DispatchGateEntryService {
 
 		return result;
 	}
+
 	/////////////
 	///
 //
 //	public byte[] generateGatePassPdf(Long vehicleBookingHdrId, String jrxmlPath, String outputPdfPath)
 //			throws Exception {
-
+	@Transactional
 	public StreamingResponseBody generateGatePassPdf(Long vehicleBookingHdrId) throws JRException {
 		try {
 			VehicleBookingHdr vbHdr = vehicleBookingService.getbookingDetails(vehicleBookingHdrId);
@@ -570,10 +574,12 @@ public class DispatchGateEntryService {
 			List<VehicleBookingDetails> vbDetails = vbHdr.getVehicleBookingDetails() != null
 					? vbHdr.getVehicleBookingDetails()
 					: java.util.Collections.emptyList();
+			vbHdr.setVehicleBookingStatusId(7L);
+			vehicleBookingHdrRepo.save(vbHdr);
 
-			java.util.Set<String> customerSet = new java.util.LinkedHashSet<>();
-			List<java.util.Map<String, Object>> bookedInvoiceRows = new ArrayList<>();
-			List<java.util.Map<String, Object>> dispatchOrderRows = new ArrayList<>();
+			Set<String> customerSet = new LinkedHashSet<>();
+			List<Map<String, Object>> bookedInvoiceRows = new ArrayList<>();
+			List<Map<String, Object>> dispatchOrderRows = new ArrayList<>();
 
 			BigDecimal totalInvoicedQty = BigDecimal.ZERO;
 			BigDecimal totalBundles = BigDecimal.ZERO;
@@ -611,11 +617,11 @@ public class DispatchGateEntryService {
 						BigDecimal reels = det.getNoOfreels() != null ? det.getNoOfreels() : BigDecimal.ZERO;
 						totalBundles = totalBundles.add(bundles);
 						totalReels = totalReels.add(reels);
-						String skuText = "No of Bundle: " + bundles.stripTrailingZeros().toPlainString()
-								+ "\nNo of Reels: " + reels.stripTrailingZeros().toPlainString() + "\nTotal Qty: "
-								+ rowQty.setScale(3, java.math.RoundingMode.HALF_UP).toPlainString();
+//						String skuText = "No of Bundle: " + bundles.stripTrailingZeros().toPlainString()
+//								+ "\nNo of Reels: " + reels.stripTrailingZeros().toPlainString() + "\nTotal Qty: "
+//								+ rowQty.setScale(3, java.math.RoundingMode.HALF_UP).toPlainString();
 
-						java.util.Map<String, Object> dRow = new HashMap<>();
+						Map<String, Object> dRow = new HashMap<>();
 						dRow.put("orderId", det.getOrderId() != null ? det.getOrderId() : "-");
 						dRow.put("product", det.getProductQuality() != null ? det.getProductQuality() : "-");
 						dRow.put("gsm", det.getGsm() != null ? String.valueOf(det.getGsm()) : "-");
@@ -638,7 +644,7 @@ public class DispatchGateEntryService {
 //					: ((doHdr != null && doHdr.getDispatchDate() != null) ? doHdr.getDispatchDate().toString()
 //							: (detail.getDispatchDate() != null ? detail.getDispatchDate().toString() : "-"));
 
-				java.util.Map<String, Object> invRow = new HashMap<>();
+				Map<String, Object> invRow = new HashMap<>();
 				invRow.put("customer", custName);
 				invRow.put("invoiceNo", invoiceNo);
 				invRow.put("invoiceDate", invoiceDate);

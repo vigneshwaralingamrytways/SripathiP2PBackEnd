@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.rytways.dto.BookedDispatchDetailDTO;
 import com.rytways.dto.VehicleBookingDTO;
+import com.rytways.model.DispatchGateEntry;
 import com.rytways.model.DispatchOrderHdr;
 import com.rytways.model.VehicleBookingHdr;
 import com.rytways.service.VehicleBookingService;
@@ -101,6 +102,18 @@ public class VehicleBookingController {
 	public ResponseEntity<List<VehicleBookingHdr>> getVehicleBookingHdrNonInvoiced() {
 		List<VehicleBookingHdr> VehicleBooked = vehicleBookingService.getVehicleBookingHdrNonInvoiced();
 		return ResponseEntity.ok(VehicleBooked);
+	}
+
+	@PostMapping("/searchVehicleBooking")
+	public ResponseEntity<List<VehicleBookingHdr>> searchVehicleBooking(
+			@RequestBody VehicleBookingHdr VehicleBookingHdr) {
+		return ResponseEntity.ok(vehicleBookingService.searchVehicleBookings(VehicleBookingHdr));
+	}
+
+	@PostMapping("/sendForApproval")
+	public ResponseEntity<VehicleBookingHdr> sendForApproval(@RequestBody DispatchGateEntry req) {
+		VehicleBookingHdr updated = vehicleBookingService.sendForApproval(req);
+		return ResponseEntity.ok(updated);
 	}
 
 	@GetMapping("/getVehicleBookingHdrForApproval")

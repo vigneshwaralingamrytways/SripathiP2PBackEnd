@@ -556,7 +556,7 @@
 				<text><![CDATA[Total (Bundles / Reels):]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement positionType="Float" x="520" y="95" width="192" height="18" forecolor="#0F172A" uuid="13a4cb32-5295-49e0-9317-32684c6f647d">
+				<reportElement positionType="Float" x="520" y="97" width="192" height="18" forecolor="#0F172A" uuid="13a4cb32-5295-49e0-9317-32684c6f647d">
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				</reportElement>
 				<textElement verticalAlignment="Middle">
