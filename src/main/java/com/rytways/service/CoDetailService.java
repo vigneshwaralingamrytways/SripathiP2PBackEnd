@@ -256,7 +256,7 @@ public class CoDetailService {
 			specs.add(CoDetailSpecification.unit(coDetail.getUnit()));
 		}
 		if (coDetail.getOrderType() != null && !coDetail.getOrderType().trim().isEmpty()) {
-			specs.add(CoDetailSpecification.orderType(coDetail.getOrderType()));
+			specs.add(CoDetailSpecification.orderTypeLike(coDetail.getOrderType()));
 		}
 
 		Specification<CoDetail> combinedSpec = specs.stream().reduce(Specification::and).orElse(null);

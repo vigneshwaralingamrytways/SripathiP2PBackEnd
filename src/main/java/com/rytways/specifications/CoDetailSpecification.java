@@ -61,6 +61,18 @@ public class CoDetailSpecification {
 			return builder.equal(root.join("coHdr").get("orderType"), orderType);
 		};
 	}
+	public static Specification<CoDetail> orderTypeLike(String orderType) {
+		return (root, query, builder) -> {
+			if (orderType == null || orderType.trim().isEmpty()) {
+				return builder.conjunction();
+			}
+
+			return builder.like(
+				builder.lower(root.join("coHdr").get("orderType")),
+				"%" + orderType.trim().toLowerCase() + "%"
+			);
+		};
+	}
 
 	public static Specification<CoDetail> orderDateBetween(LocalDate fromDate, LocalDate toDate) {
 		return (root, query, builder) -> {

@@ -55,8 +55,26 @@ public class DispatchOrderHdrService {
 	}
 
 //	@Transactional
+//	public List<DispatchOrderLoadPosition> getLoadPositions(Long dispatchOrderDetailsId) {
+//		return dispatchOrderLoadPositionRepo.findByDispatchOrderDetailsId(dispatchOrderDetailsId);
+//	}
 	public List<DispatchOrderLoadPosition> getLoadPositions(Long dispatchOrderDetailsId) {
-		return dispatchOrderLoadPositionRepo.findByDispatchOrderDetailsId(dispatchOrderDetailsId);
+		List<DispatchOrderLoadPosition> positions = dispatchOrderLoadPositionRepo
+				.findByDispatchOrderDetailsId(dispatchOrderDetailsId);
+
+		DispatchOrderDetails detail = dispatchOrderDetailsRepo.findById(dispatchOrderDetailsId).orElse(null);
+
+		BigDecimal nonInvoicedSum = BigDecimal.ZERO;
+		if (detail != null && detail.getCoDetailsId() != null) {
+			BigDecimal sum = dispatchOrderLoadPositionRepo.sumNonInvoicedDoQtyByCoDetailsId(detail.getCoDetailsId());
+			nonInvoicedSum = sum != null ? sum : BigDecimal.ZERO;
+		}
+
+		for (DispatchOrderLoadPosition lp : positions) {
+			lp.setNonInvoicedDoQty(nonInvoicedSum);
+		}
+
+		return positions;
 	}
 
 	public DispatchOrderLoadPosition updateLoadPositions(DispatchOrderLoadPosition dispatchOrderLoadPosition) {

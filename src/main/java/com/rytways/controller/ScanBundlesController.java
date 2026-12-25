@@ -1,6 +1,8 @@
 package com.rytways.controller;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -28,6 +30,21 @@ public class ScanBundlesController {
 	@GetMapping("/getAll")
 	public ResponseEntity<List<ScanBundles>> getAll() {
 		return ResponseEntity.ok(scanBundlesService.getAllScanBundles());
+	}
+
+	@DeleteMapping("/deleteScanBundle/{id}")
+	public ResponseEntity<?> deleteScanBundle(@PathVariable("id") Long id) {
+		Map<String, Object> response = new HashMap<>();
+		try {
+			scanBundlesService.deleteScanBundle(id);
+			response.put("status", "success");
+			response.put("message", "Scan bundle deleted successfully");
+			return ResponseEntity.ok(response);
+		} catch (Exception e) {
+			response.put("status", "error");
+			response.put("message", e.getMessage());
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+		}
 	}
 
 	@PostMapping("/saveLoaded")
@@ -72,9 +89,4 @@ public class ScanBundlesController {
 		return ResponseEntity.ok(updated);
 	}
 
-	@DeleteMapping("/deleteBundle/{id}")
-	public ResponseEntity<Void> delete(@PathVariable Long id) {
-		scanBundlesService.deleteScanBundle(id);
-		return ResponseEntity.noContent().build();
-	}
 }

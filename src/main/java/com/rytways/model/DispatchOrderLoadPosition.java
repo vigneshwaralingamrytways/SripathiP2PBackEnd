@@ -10,6 +10,8 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.OneToOne;
 
+import org.springframework.data.annotation.Transient;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import lombok.Getter;
@@ -57,6 +59,8 @@ public class DispatchOrderLoadPosition {
 
 	@Column(precision = 12, scale = 3)
 	private BigDecimal totalWt;
+	@Transient
+	private BigDecimal nonInvoicedDoQty;
 
 //    private String loadPosition;
 }
