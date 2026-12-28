@@ -2558,13 +2558,24 @@ public class InvoiceDetailService {
 		} else {
 			throw new UsernameNotFoundException("User Not Found");
 		}
-		String unitsStr=approvedUser.getMachineName();
-		List<String> unitList = Arrays.stream(unitsStr.split(","))
-				.map(String::trim)
-				.filter(s -> !s.isEmpty())
-				.collect(Collectors.toList());
-		List<Object[]> arrObject = coDetailRepo.findByCoHdrsByCustomerForDOCustomerId(customerIds,unitList);
+//		String unitsStr = approvedUser.getMachineName();
+//		String unit = hdr.getUnit() || "";
+//		List<String> unitList = Arrays.stream(unitsStr.split(",")).map(String::trim).filter(s -> !s.isEmpty())
+//				.collect(Collectors.toList());
+//		List<Object[]> arrObject = coDetailRepo.findByCoHdrsByCustomerForDOCustomerId(customerIds, unit);
+		String unitsStr = approvedUser.getMachineName();
+		List<String> unitList;
 
+		if (hdr != null && hdr.getUnit() != null && !hdr.getUnit().trim().isEmpty()) {
+			unitList = Collections.singletonList(hdr.getUnit().trim());
+		} else if (unitsStr != null && !unitsStr.trim().isEmpty()) {
+			unitList = Arrays.stream(unitsStr.split(",")).map(String::trim).filter(s -> !s.isEmpty())
+					.collect(Collectors.toList());
+		} else {
+			unitList = Collections.singletonList("");
+		}
+
+		List<Object[]> arrObject = coDetailRepo.findByCoHdrsByCustomerForDOCustomerId(customerIds, unitList);
 		for (Object[] arr : arrObject) {
 			String quality = arr[0] != null ? arr[0].toString() : null;
 			BigDecimal gsm = arr[1] != null ? new BigDecimal(arr[1].toString()) : BigDecimal.ZERO;
@@ -3307,7 +3318,7 @@ public class InvoiceDetailService {
 		JasperExportManager.exportReportToPdfStream(jasperPrint, byteArrayOutputStream);
 		byte[] pdfData = byteArrayOutputStream.toByteArray();
 		return outputStream -> outputStream.write(pdfData);
-		
+
 	}
 
 	public InvoiceHdr updateStatus(Long invoiceId) {

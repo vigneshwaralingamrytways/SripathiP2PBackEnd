@@ -44,6 +44,70 @@ public class ScanBundlesService {
 //		doDetails.setIsLoaded("Yes");
 //		return dispatchOrderDetailsRepo.save(doDetails);
 //	}
+//	@Transactional
+//	public DispatchOrderDetails saveLoaded(ScanBundles scanBundles) {
+//		DispatchOrderDetails doDetails = dispatchOrderDetailsRepo.findById(scanBundles.getDispatchOrderDetailsId())
+//				.orElseThrow(() -> new RuntimeException(
+//						"There is no data with this Id: " + scanBundles.getDispatchOrderDetailsId()));
+//
+//		doDetails.setIsLoaded("Yes");
+//		DispatchOrderDetails savedDetail = dispatchOrderDetailsRepo.save(doDetails);
+//
+//		DispatchOrderHdr doHdr = savedDetail.getDispatchOrderHdr();
+//		if (doHdr == null && savedDetail.getDispatchOrderHdrId() != null) {
+//			doHdr = dispatchOrderHdrRepo.findById(savedDetail.getDispatchOrderHdrId()).orElse(null);
+//		}
+//
+//		if (doHdr != null) {
+//			List<DispatchOrderDetails> allDetailsInHdr = doHdr.getDispatchOrderDetails();
+//			if (allDetailsInHdr == null || allDetailsInHdr.isEmpty()) {
+//				allDetailsInHdr = dispatchOrderDetailsRepo.findByDispatchOrderHdrId(doHdr.getDispatchOrderHdrId());
+//			}
+//
+//			boolean allDetailsLoaded = allDetailsInHdr != null && !allDetailsInHdr.isEmpty() && allDetailsInHdr.stream()
+//					.allMatch(d -> "Yes".equalsIgnoreCase(String.valueOf(d.getIsLoaded()).trim()));
+//
+//			if (allDetailsLoaded) {
+//				doHdr.setDispatchStatusId(6L);
+//				DispatchOrderHdr savedDoHdr = dispatchOrderHdrRepo.save(doHdr);
+//
+//				Long vbHdrId = vehicleBookingDetailsRepo
+//						.findVehicleBookingHdrIdByDispatchOrderHdrId(savedDoHdr.getDispatchOrderHdrId()).orElse(null);
+//
+//				if (vbHdrId != null) {
+//					List<VehicleBookingDetails> vbDetails = vehicleBookingDetailsRepo
+//							.findByVehicleBookingHdrId(vbHdrId);
+//
+//					boolean allVbDetailsLoadedAndStatusFour = vbDetails != null && !vbDetails.isEmpty()
+//							&& vbDetails.stream().allMatch(vbd -> {
+//								DispatchOrderHdr linkedDoHdr = vbd.getDispatchOrderHdr();
+//								if (linkedDoHdr == null && vbd.getDispatchOrderHdrId() != null) {
+//									linkedDoHdr = dispatchOrderHdrRepo.findById(vbd.getDispatchOrderHdrId())
+//											.orElse(null);
+//								}
+//								if (linkedDoHdr == null) {
+//									return false;
+//								}
+//								boolean isDoLoaded = "Yes"
+//										.equalsIgnoreCase(String.valueOf(linkedDoHdr.getIsLoaded()).trim());
+//								boolean isStatusFour = Long.valueOf(4L).equals(linkedDoHdr.getDispatchStatusId());
+//								return isDoLoaded && isStatusFour;
+//							});
+//
+//					if (allVbDetailsLoadedAndStatusFour) {
+//						vehicleBookingHdrRepo.findById(vbHdrId).ifPresent(vbHdr -> {
+//							vbHdr.setIsLoaded("Yes");
+//							vbHdr.setVehicleBookingStatusId(4L);
+//							vehicleBookingHdrRepo.save(vbHdr);
+//						});
+//					}
+//				}
+//			}
+//		}
+//
+//		return savedDetail;
+//	}
+//
 	@Transactional
 	public DispatchOrderDetails saveLoaded(ScanBundles scanBundles) {
 		DispatchOrderDetails doDetails = dispatchOrderDetailsRepo.findById(scanBundles.getDispatchOrderDetailsId())
@@ -59,15 +123,14 @@ public class ScanBundlesService {
 		}
 
 		if (doHdr != null) {
-			List<DispatchOrderDetails> allDetailsInHdr = doHdr.getDispatchOrderDetails();
-			if (allDetailsInHdr == null || allDetailsInHdr.isEmpty()) {
-				allDetailsInHdr = dispatchOrderDetailsRepo.findByDispatchOrderHdrId(doHdr.getDispatchOrderHdrId());
-			}
+			List<DispatchOrderDetails> allDetailsInHdr = dispatchOrderDetailsRepo
+					.findByDispatchOrderHdrId(doHdr.getDispatchOrderHdrId());
 
 			boolean allDetailsLoaded = allDetailsInHdr != null && !allDetailsInHdr.isEmpty() && allDetailsInHdr.stream()
 					.allMatch(d -> "Yes".equalsIgnoreCase(String.valueOf(d.getIsLoaded()).trim()));
 
 			if (allDetailsLoaded) {
+				doHdr.setIsLoaded("Yes");
 				doHdr.setDispatchStatusId(6L);
 				DispatchOrderHdr savedDoHdr = dispatchOrderHdrRepo.save(doHdr);
 
@@ -78,7 +141,7 @@ public class ScanBundlesService {
 					List<VehicleBookingDetails> vbDetails = vehicleBookingDetailsRepo
 							.findByVehicleBookingHdrId(vbHdrId);
 
-					boolean allVbDetailsLoadedAndStatusFour = vbDetails != null && !vbDetails.isEmpty()
+					boolean allVbDetailsLoaded = vbDetails != null && !vbDetails.isEmpty()
 							&& vbDetails.stream().allMatch(vbd -> {
 								DispatchOrderHdr linkedDoHdr = vbd.getDispatchOrderHdr();
 								if (linkedDoHdr == null && vbd.getDispatchOrderHdrId() != null) {
@@ -90,11 +153,11 @@ public class ScanBundlesService {
 								}
 								boolean isDoLoaded = "Yes"
 										.equalsIgnoreCase(String.valueOf(linkedDoHdr.getIsLoaded()).trim());
-								boolean isStatusFour = Long.valueOf(4L).equals(linkedDoHdr.getDispatchStatusId());
-								return isDoLoaded && isStatusFour;
+								boolean isStatusLoaded = Long.valueOf(6L).equals(linkedDoHdr.getDispatchStatusId());
+								return isDoLoaded && isStatusLoaded;
 							});
 
-					if (allVbDetailsLoadedAndStatusFour) {
+					if (allVbDetailsLoaded) {
 						vehicleBookingHdrRepo.findById(vbHdrId).ifPresent(vbHdr -> {
 							vbHdr.setIsLoaded("Yes");
 							vbHdr.setVehicleBookingStatusId(4L);
@@ -109,6 +172,7 @@ public class ScanBundlesService {
 	}
 
 	@Transactional
+
 	public List<ScanBundles> bulkUpdate(ScanBundles scanBundles) {
 		try {
 			List<ScanBundles> ret = scanBundlesRepository

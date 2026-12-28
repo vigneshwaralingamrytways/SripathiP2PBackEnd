@@ -664,7 +664,7 @@ public class VehicleBookingService {
 				String custName = doHdr.getCustomerMaster() != null ? doHdr.getCustomerMaster().getCustomerName() : "";
 
 				for (DispatchOrderDetails det : doHdr.getDispatchOrderDetails()) {
-					if ("Yes".equalsIgnoreCase(det.getIsLoaded())) {
+					if ("No".equalsIgnoreCase(det.getIsLoaded())) {
 						continue;
 					}
 					BookedDispatchDetailDTO dto = new BookedDispatchDetailDTO();
