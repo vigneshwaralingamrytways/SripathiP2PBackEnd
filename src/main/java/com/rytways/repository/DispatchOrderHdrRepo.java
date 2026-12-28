@@ -1,5 +1,6 @@
 package com.rytways.repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -44,4 +45,6 @@ public interface DispatchOrderHdrRepo
 			+ "AND d.dispatchStatus.dispatchStatusId = 1 " + "AND lp.doQty > 0 " + "AND d.unit IN (:units) "
 			+ "ORDER BY d.dispatchOrderHdrId DESC")
 	List<DispatchOrderHdr> findAllByIsVehicleBookedAndUnitsDesc(@Param("units") List<String> units);
+
+	List<DispatchOrderHdr> findByDispatchDate(LocalDate date);
 }

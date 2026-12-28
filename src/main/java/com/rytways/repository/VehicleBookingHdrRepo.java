@@ -88,4 +88,6 @@ public interface VehicleBookingHdrRepo extends JpaRepository<VehicleBookingHdr, 
 
 	List<VehicleBookingHdr> findAllByVehicleNumberOrderByVehicleBookingHdrIdDesc(String vehicleNumber);
 
+	List<VehicleBookingHdr> findByVehicleBookingDate(LocalDate date);
+
 }
